@@ -1,0 +1,30 @@
+diff --git a/dist/utils/schemaConversion/sanitizeJsonSchema.js b/dist/utils/schemaConversion/sanitizeJsonSchema.js
+index 2895b8d383de67ca37edd4ad6ffd087615761b8e..a47a9b3430bb78ed9115e0e57a24587b4e13979b 100644
+--- a/dist/utils/schemaConversion/sanitizeJsonSchema.js
++++ b/dist/utils/schemaConversion/sanitizeJsonSchema.js
+@@ -7,8 +7,10 @@
+  * `'array'`) throughout the schema tree. Without this, `json-schema-to-zod`
+  * emits a Zod union which the MCP SDK serialises back as `anyOf`, stripping
+  * the concrete `type` from the output and breaking schema introspection.
+- */ export function sanitizeJsonSchema(schema) {
+-    delete schema?.properties?.id;
++ */ export function sanitizeJsonSchema(schema, nested = false) {
++    // Patched: keep `id` on nested array/block rows. Without it an update
++    // replaces the rows, and localized fields of other locales are lost.
++    if (!nested) delete schema?.properties?.id;
+     delete schema?.properties?.createdAt;
+     delete schema?.properties?.updatedAt;
+     if (Array.isArray(schema.required)) {
+@@ -25,10 +27,10 @@
+             }
+             normalizeNullableType(prop);
+             if (prop.properties) {
+-                sanitizeJsonSchema(prop);
++                sanitizeJsonSchema(prop, true);
+             }
+             if (prop.items && typeof prop.items === 'object' && !Array.isArray(prop.items)) {
+-                sanitizeJsonSchema(prop.items);
++                sanitizeJsonSchema(prop.items, true);
+             }
+         }
+     }
