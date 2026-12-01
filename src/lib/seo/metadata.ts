@@ -107,10 +107,19 @@ export function mediaImage(value: unknown) {
   return { url: media.url, alt: media.alt, width: media.width, height: media.height };
 }
 
-// Meta descriptions should stay around 155 characters.
+// Meta descriptions should stay around 155 characters. Long text is cut after
+// its last full sentence that fits, so the description doesn't stop
+// mid-thought; when that would leave too little, it's cut at a word with "…".
+const MIN_SENTENCE_CUT = 70;
+
 export function truncate(text: string | null | undefined, max = 160) {
   if (!text) return undefined;
   const clean = text.replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
+  const window = clean.slice(0, max + 1);
+  const sentenceEnd = Math.max(
+    ...[...window.matchAll(/[.!?](?=\s)/g)].map((match) => match.index + 1),
+  );
+  if (sentenceEnd >= MIN_SENTENCE_CUT) return clean.slice(0, sentenceEnd);
   return `${clean.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
 }

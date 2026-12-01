@@ -84,7 +84,15 @@ export async function generateMetadata({
     title: faq.meta?.title || faq.title,
     description:
       faq.meta?.description ||
-      truncate(richTextToPlainText(faq.shortDescription)),
+      truncate(richTextToPlainText(faq.shortDescription)) ||
+      // Neither is filled in: the category's first questions describe it
+      // (truncate stops after the last whole question that fits).
+      truncate(
+        `${faq.title}: ${answeredQuestions(faq)
+          .slice(0, 6)
+          .map((item) => item.question)
+          .join(" ")}`,
+      ),
     path: await localizedDocPath("faqs", faq.id, "/faqs"),
     locale: toLocale(locale),
     image: mediaImage(faq.image),

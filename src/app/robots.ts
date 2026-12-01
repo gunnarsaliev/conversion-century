@@ -45,13 +45,7 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
 
-  const disallow = [
-    ...PRIVATE_PATHS,
-    ...PRIVATE_PATHS.map((path) => `/bg${path}`),
-    // Query-string variants (?page=, tracking parameters, …): each one is a
-    // separate render and cache entry. Posts and pages are all in the sitemap.
-    "/*?*",
-  ];
+  const disallow = [...PRIVATE_PATHS, ...PRIVATE_PATHS.map((path) => `/bg${path}`)];
 
   return {
     rules: [

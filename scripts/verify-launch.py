@@ -108,6 +108,22 @@ class Report:
         print(f"\n{len(self.fails)} failures, {len(self.warns)} warnings")
 
 
+# The media. and assets. subdomains of the old domain still serve the site's
+# images (R2 custom domains), so only other hosts on it count.
+ASSET_SUBDOMAINS = ("media.", "assets.")
+
+
+def old_domain_in(body, old_domain):
+    # Decoded first: next/image URLs carry the image host URL-encoded. The
+    # RSC payload can also split a URL across two <script> chunks; rejoin them.
+    body = urllib.parse.unquote(body)
+    body = re.sub(r'"\]\)</script><script>self\.__next_f\.push\(\[1,"', "", body)
+    for match in re.finditer(r"[a-z0-9.-]*" + re.escape(old_domain), body, re.I):
+        if not match.group(0).lower().startswith(ASSET_SUBDOMAINS):
+            return True
+    return False
+
+
 def check_sitemap_page(base, site, staging, old_domain, report, path):
     status, location, body = fetch(base + path)
     if status != 200:
@@ -118,7 +134,7 @@ def check_sitemap_page(base, site, staging, old_domain, report, path):
         return
     if not staging and any("noindex" in tag for tag in robots_tags(body)):
         report.fail("Sitemap page is noindex", path)
-    if old_domain and old_domain in body:
+    if old_domain and old_domain_in(body, old_domain):
         report.fail("Old domain in page", path)
     canonical = re.search(r'rel="canonical" href="([^"]*)', body)
     if not canonical:

@@ -198,15 +198,17 @@ const Blog28 = ({
     return (
       <section className={cn("py-32", className)}>
         <div className="container">
+          {/* Still the page's h1 when there are no posts yet (an empty
+              category page), like the branch below. */}
           {heading && (
-            <h2
+            <h1
               className={cn(
                 "text-center text-3xl font-medium sm:text-5xl md:text-7xl",
                 description ? "mb-4" : "mb-12",
               )}
             >
               {heading}
-            </h2>
+            </h1>
           )}
           {description && (
             <h2 className="mx-auto mb-12 max-w-3xl text-center text-lg text-muted-foreground">
