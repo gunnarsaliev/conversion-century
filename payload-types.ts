@@ -1973,6 +1973,10 @@ export interface PayloadMcpApiKey {
      * Allow clients to find services.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update services.
+     */
+    update?: boolean | null;
   };
   users?: {
     /**
@@ -1985,36 +1989,60 @@ export interface PayloadMcpApiKey {
      * Allow clients to find home-page.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update home-page.
+     */
+    update?: boolean | null;
   };
   aboutPage?: {
     /**
      * Allow clients to find about-page.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update about-page.
+     */
+    update?: boolean | null;
   };
   blog?: {
     /**
      * Allow clients to find blog.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update blog.
+     */
+    update?: boolean | null;
   };
   caseStudies?: {
     /**
      * Allow clients to find case-studies.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update case-studies.
+     */
+    update?: boolean | null;
   };
   solutions?: {
     /**
      * Allow clients to find solutions.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update solutions.
+     */
+    update?: boolean | null;
   };
   industries?: {
     /**
      * Allow clients to find industries.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update industries.
+     */
+    update?: boolean | null;
   };
   testimonials?: {
     /**
@@ -2027,24 +2055,60 @@ export interface PayloadMcpApiKey {
      * Allow clients to find events.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update events.
+     */
+    update?: boolean | null;
   };
   jobListings?: {
     /**
      * Allow clients to find job-listings.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update job-listings.
+     */
+    update?: boolean | null;
   };
   pageMeta?: {
     /**
      * Allow clients to find page-meta.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update page-meta.
+     */
+    update?: boolean | null;
   };
   redirects?: {
     /**
      * Allow clients to find redirects.
      */
     find?: boolean | null;
+    /**
+     * Allow clients to update redirects.
+     */
+    update?: boolean | null;
+  };
+  faqs?: {
+    /**
+     * Allow clients to find faqs.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update faqs.
+     */
+    update?: boolean | null;
+  };
+  media?: {
+    /**
+     * Allow clients to find media.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update media.
+     */
+    update?: boolean | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -3589,6 +3653,7 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
     | T
     | {
         find?: T;
+        update?: T;
       };
   users?:
     | T
@@ -3599,31 +3664,37 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
     | T
     | {
         find?: T;
+        update?: T;
       };
   aboutPage?:
     | T
     | {
         find?: T;
+        update?: T;
       };
   blog?:
     | T
     | {
         find?: T;
+        update?: T;
       };
   caseStudies?:
     | T
     | {
         find?: T;
+        update?: T;
       };
   solutions?:
     | T
     | {
         find?: T;
+        update?: T;
       };
   industries?:
     | T
     | {
         find?: T;
+        update?: T;
       };
   testimonials?:
     | T
@@ -3634,21 +3705,37 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
     | T
     | {
         find?: T;
+        update?: T;
       };
   jobListings?:
     | T
     | {
         find?: T;
+        update?: T;
       };
   pageMeta?:
     | T
     | {
         find?: T;
+        update?: T;
       };
   redirects?:
     | T
     | {
         find?: T;
+        update?: T;
+      };
+  faqs?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  media?:
+    | T
+    | {
+        find?: T;
+        update?: T;
       };
   updatedAt?: T;
   createdAt?: T;

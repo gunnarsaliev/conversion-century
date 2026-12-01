@@ -29,6 +29,7 @@ import * as migration_20261123_112520_faq_image_seo_tab from './20261123_112520_
 import * as migration_20261123_120327_faq_category_slug from './20261123_120327_faq_category_slug';
 import * as migration_20261123_122020_faqs_page_meta from './20261123_122020_faqs_page_meta';
 import * as migration_20261123_123805_faqs_slug_remove_categories from './20261123_123805_faqs_slug_remove_categories';
+import * as migration_20261201_165342_mcp_content_update from './20261201_165342_mcp_content_update';
 
 export const migrations = [
   {
@@ -184,6 +185,11 @@ export const migrations = [
   {
     up: migration_20261123_123805_faqs_slug_remove_categories.up,
     down: migration_20261123_123805_faqs_slug_remove_categories.down,
-    name: '20261123_123805_faqs_slug_remove_categories'
+    name: '20261123_123805_faqs_slug_remove_categories',
+  },
+  {
+    up: migration_20261201_165342_mcp_content_update.up,
+    down: migration_20261201_165342_mcp_content_update.down,
+    name: '20261201_165342_mcp_content_update'
   },
 ];
