@@ -41,3 +41,6 @@ next-env.d.ts
 # eve agent build output
 /.eve/
 /.output/
+
+# Proofreader CSVs (copied to scripts/proofreading/source)
+/vili/

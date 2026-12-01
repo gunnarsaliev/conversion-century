@@ -74,8 +74,15 @@ function entries(
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache'
+  // Daily, since open job listings depend on the date. The collection tags
+  // refresh it as soon as a doc is published, unpublished or renamed (see
+  // src/lib/cms/revalidate.ts), instead of serving a stale list.
   cacheLife('days')
-  cacheTag('sitemap')
+  cacheTag(
+    'sitemap',
+    ...DETAIL_COLLECTIONS.map(({ collection }) => collection),
+    'users',
+  )
   const payload = await getPayload({ config })
 
   const staticEntries = Object.values(STATIC_PAGES).flatMap((path) =>
