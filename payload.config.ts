@@ -62,13 +62,51 @@ export default buildConfig({
   endpoints: [exportAll, seoRedirects, backupToR2],
 
   // Collections the public site reads are wrapped so an edit refreshes the
-  // cached pages that show them (see src/lib/cms).
+  // cached pages that show them (see src/lib/cms). Users, Clients and
+  // Contacts are mostly edited from the dashboard: changes to their private
+  // fields leave the public cache alone, since every page reads these tags.
   collections: [
-    withCmsRevalidation(Users),
-    withCmsRevalidation(Clients),
-    withCmsRevalidation(Contacts),
+    withCmsRevalidation(Users, {
+      privateFields: [
+        'email',
+        'dismissedBanners',
+        'birthday',
+        'workBirthday',
+        'sessions',
+        'loginAttempts',
+        'lockUntil',
+        'resetPasswordToken',
+        'resetPasswordExpiration',
+        'salt',
+        'hash',
+        'apiKey',
+        'apiKeyIndex',
+        'enableAPIKey',
+      ],
+    }),
+    withCmsRevalidation(Clients, {
+      privateFields: [
+        'primaryContact',
+        'contacts',
+        'email',
+        'phone',
+        'websiteLinks',
+        'websiteLoginLinks',
+        'reportUrls',
+        'Link Building Docs',
+        'Blog Docs',
+        'contractDate',
+        'notes',
+        'Account Manager',
+        'Publisher',
+        'Copywriter',
+        'checklistProgress',
+      ],
+    }),
+    withCmsRevalidation(Contacts, { privateFields: ['email', 'phone'] }),
     withCmsRevalidation(Services),
-    withCmsRevalidation(Media),
+    // An upload isn't on any page until a doc links to it.
+    withCmsRevalidation(Media, { skipCreate: true }),
     Documents,
     withCmsRevalidation(Blog),
     ChecklistItems,

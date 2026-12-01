@@ -49,10 +49,13 @@ async function getNavbarBlogPosts(locale: string) {
 }
 
 // The footer's copyright year. Prerendered pages can't read the clock, so
-// it's cached and re-read daily.
+// it's cached. A page is rebuilt as often as its shortest-lived cache, and
+// this layout is on every public page: 'weeks' matches cmsCache, where
+// 'days' rebuilt the whole site daily (Vercel ISR writes). The year can lag
+// by up to a week in January.
 async function getCurrentYear() {
   'use cache'
-  cacheLife('days')
+  cacheLife('weeks')
   return new Date().getFullYear()
 }
 

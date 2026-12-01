@@ -75,9 +75,12 @@ export default async function SolutionDetailPage({
   }
 
 
-  const testimonials = await getClientTestimonials();
-  const otherSolutions = await getRelated("solutions", locale, solution.id);
-  const t = await getTranslations("SolutionsPage");
+  const [testimonials, otherSolutions, t, path] = await Promise.all([
+    getClientTestimonials(),
+    getRelated("solutions", locale, solution.id),
+    getTranslations("SolutionsPage"),
+    localizedDocPath("solutions", solution.id, "/solutions"),
+  ]);
 
   const {
     hero,
@@ -91,7 +94,6 @@ export default async function SolutionDetailPage({
   } = solution;
 
   const seoLocale = toLocale(locale);
-  const path = await localizedDocPath("solutions", solution.id, "/solutions");
 
   return (
     <div>

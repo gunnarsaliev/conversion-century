@@ -28,12 +28,54 @@ function isDraftOnlySave(doc: { _status?: unknown }, req: PayloadRequest) {
   return doc._status === "draft" && String(req.query?.draft) === "true";
 }
 
+// Fields that are always bookkeeping, never page content.
+const ALWAYS_PRIVATE = ["updatedAt", "createdAt"];
+
+// True when an update changed only fields the public site never shows.
+function onlyPrivateChanges(
+  doc: Record<string, unknown>,
+  previousDoc: Record<string, unknown> | undefined,
+  privateFields: Set<string>,
+) {
+  if (!previousDoc || privateFields.size === 0) return false;
+  const keys = new Set([...Object.keys(doc), ...Object.keys(previousDoc)]);
+  for (const key of keys) {
+    if (privateFields.has(key)) continue;
+    if (JSON.stringify(doc[key]) !== JSON.stringify(previousDoc[key])) return false;
+  }
+  return true;
+}
+
+export type CmsRevalidationOptions = {
+  // Fields the public site never reads (CRM data, auth state, dashboard
+  // preferences). An update that changes only these leaves the cache alone,
+  // so dashboard work doesn't re-render every public page. Any other field,
+  // including ones added later, still expires the cache.
+  privateFields?: string[];
+  // A new doc can't be on a page until another doc links to it, and saving
+  // that doc expires its own tag (e.g. a Media upload).
+  skipCreate?: boolean;
+};
+
 // Adds the hooks to a collection the public site reads, keeping any hooks
 // it already has.
-export function withCmsRevalidation(collection: CollectionConfig): CollectionConfig {
+export function withCmsRevalidation(
+  collection: CollectionConfig,
+  { privateFields = [], skipCreate = false }: CmsRevalidationOptions = {},
+): CollectionConfig {
   const tag = collection.slug as CmsCollection;
-  const afterChange: CollectionAfterChangeHook = ({ doc, context, req }) => {
-    if (!context.disableRevalidate && !isDraftOnlySave(doc, req)) expire(tag);
+  const ignored = new Set([...ALWAYS_PRIVATE, ...privateFields]);
+  const afterChange: CollectionAfterChangeHook = ({
+    doc,
+    previousDoc,
+    operation,
+    context,
+    req,
+  }) => {
+    if (context.disableRevalidate || isDraftOnlySave(doc, req)) return doc;
+    if (operation === "create" && skipCreate) return doc;
+    if (operation === "update" && onlyPrivateChanges(doc, previousDoc, ignored)) return doc;
+    expire(tag);
     return doc;
   };
   const afterDelete: CollectionAfterDeleteHook = ({ doc, context }) => {

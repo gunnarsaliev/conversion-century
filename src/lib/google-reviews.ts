@@ -45,12 +45,13 @@ async function accessToken() {
 
 // The business's Google reviews, newest first: 4–5 stars with a comment only.
 // Read from the Business Profile API with the owner's refresh token and cached
-// for an hour, so new reviews appear without a deploy. Without credentials, or
-// when Google errors, returns [] (cached briefly) and the page renders without
-// them.
+// for a day, so new reviews appear without a deploy. Without credentials, or
+// when Google errors, returns [] (cached for an hour) and the page renders
+// without them. The cache lifetime is the reviews page's rebuild rate, so it
+// stays long to save Vercel ISR writes.
 export async function getGoogleReviews(): Promise<GoogleReview[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("days");
   cacheTag("google-reviews");
 
   const {
@@ -102,7 +103,7 @@ export async function getGoogleReviews(): Promise<GoogleReview[]> {
       .sort((a, b) => b.date.localeCompare(a.date));
   } catch (error) {
     console.error("[google-reviews]", error);
-    cacheLife("minutes");
+    cacheLife("hours");
     return [];
   }
 }

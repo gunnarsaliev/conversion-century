@@ -37,16 +37,36 @@ async function getHomeContent(locale: string) {
   cmsCache("industries", "blog", "case-studies", "clients", "users", "media");
   const payload = await getPayload({ config });
 
-  // Published industries for the Feature13 cards — which cards to show and
-  // their images — keyed by the cards' internal hrefs (/industries/<en slug>).
-  const { docs: industries } = await payload.find({
-    collection: "industries",
-    locale: "en",
-    where: { _status: { equals: "published" } },
-    depth: 1,
-    pagination: false,
-    select: { slug: true, image: true },
-  });
+  // Independent reads, run in parallel. Industries feed the Feature13 cards
+  // (which cards to show and their images), keyed by the cards' internal
+  // hrefs (/industries/<en slug>).
+  const [{ docs: industries }, blogItems, { docs: caseStudies }] = await Promise.all([
+    payload.find({
+      collection: "industries",
+      locale: "en",
+      where: { _status: { equals: "published" } },
+      depth: 1,
+      pagination: false,
+      select: { slug: true, image: true },
+    }),
+    getLatestBlogPosts(locale),
+    payload.find({
+      collection: "case-studies",
+      locale: locale as "en" | "bg",
+      where: translated,
+      // depth: 2 so client.logo resolves to a Media object with its url.
+      depth: 2,
+      limit: 6,
+      sort: "-createdAt",
+      select: { title: true, slug: true, client: true, image: true, overview: true },
+      // Clients is admin-only CRM data and the local API bypasses access
+      // control, so only populate the public fields.
+      populate: {
+        clients: { companyName: true, logo: true, showOnWebsite: true },
+      },
+    }),
+  ]);
+
   const industryCards = industries.flatMap((industry) => {
     if (!industry.slug) return [];
     const image =
@@ -54,24 +74,6 @@ async function getHomeContent(locale: string) {
         ? (industry.image as Media)
         : null;
     return [{ href: `/industries/${industry.slug}`, image: image?.url ?? undefined }];
-  });
-
-  const blogItems = await getLatestBlogPosts(locale);
-
-  const { docs: caseStudies } = await payload.find({
-    collection: "case-studies",
-    locale: locale as "en" | "bg",
-    where: translated,
-    // depth: 2 so client.logo resolves to a Media object with its url.
-    depth: 2,
-    limit: 6,
-    sort: "-createdAt",
-    select: { title: true, slug: true, client: true, image: true, overview: true },
-    // Clients is admin-only CRM data and the local API bypasses access
-    // control, so only populate the public fields.
-    populate: {
-      clients: { companyName: true, logo: true, showOnWebsite: true },
-    },
   });
 
   const caseStudyItems: CaseStudies8Item[] = caseStudies.map((caseStudy) => {

@@ -83,7 +83,10 @@ const nextConfig = {
     },
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // One format and fewer widths: each (image, width, format) combination is
+    // a separate Vercel image transformation.
+    formats: ['image/webp'],
+    deviceSizes: [640, 1080, 1920],
     // CMS uploads never change in place (a new upload gets a new filename).
     minimumCacheTTL: 2678400,
     remotePatterns: [

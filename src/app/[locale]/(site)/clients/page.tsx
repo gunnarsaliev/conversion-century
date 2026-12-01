@@ -102,10 +102,14 @@ export default async function ClientsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("ClientsPage");
-  const tCommon = await getTranslations("Common");
-
-  const { docs: clients } = await getClientsByIndustry(locale);
+  const [t, tCommon, { docs: clients }, { docs: publicClients }, { docs: pastClients }] =
+    await Promise.all([
+      getTranslations("ClientsPage"),
+      getTranslations("Common"),
+      getClientsByIndustry(locale),
+      getPublicClientLogos(locale),
+      getPastClients(locale),
+    ]);
 
   // Industry title -> its clients. A client with several industries is
   // listed under each of them.
@@ -132,8 +136,8 @@ export default async function ClientsPage({
     a.localeCompare(b, locale),
   );
 
-  // Hero logos: only clients explicitly flagged as public on the website.
-  const { docs: publicClients } = await getPublicClientLogos(locale);
+  // Hero logos (publicClients): only clients explicitly flagged as public on
+  // the website.
 
   const heroLogos = publicClients.flatMap((client) => {
     const logo =
@@ -144,8 +148,8 @@ export default async function ClientsPage({
   });
 
   // "Our experience" stats: every client we've worked with (not leads).
-  // Only aggregate percentages leave the server, never individual records.
-  const { docs: pastClients } = await getPastClients(locale);
+  // Only aggregate percentages leave the server, never individual records
+  // (pastClients, read above).
 
   const sizedClients = pastClients.filter((client) => client.businessSize);
   const sizeData: ChartCard5Item[] = BUSINESS_SIZES.map((size, index) => {

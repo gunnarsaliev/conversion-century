@@ -23,8 +23,13 @@ export const seoRedirects: Endpoint = {
       statusCode: statusCode ?? '301',
     }))
 
+    // Cached at Vercel's edge for an hour (served stale for up to a day
+    // while it refreshes), so the proxy's lookups rarely reach a function.
+    // A new redirect can take up to an hour to apply.
     return Response.json(rules, {
-      headers: { 'Cache-Control': 'public, max-age=0, s-maxage=300' },
+      headers: {
+        'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+      },
     })
   },
 }

@@ -135,11 +135,13 @@ export default async function ServiceDetailPage({
     service.image && typeof service.image === "object" ? service.image : null;
 
 
-  const testimonials = await getClientTestimonials();
-  const homeHero = await getHomeHero();
-  const otherServices = await getRelated("services", locale, service.id);
-  const t = await getTranslations("ServicesPage");
-  const tCommon = await getTranslations("Common");
+  const [testimonials, homeHero, otherServices, t, tCommon] = await Promise.all([
+    getClientTestimonials(),
+    getHomeHero(),
+    getRelated("services", locale, service.id),
+    getTranslations("ServicesPage"),
+    getTranslations("Common"),
+  ]);
 
   const { hero, partnership, whatIs, includes, process, fit, whyUs, faq } =
     service;
