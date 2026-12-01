@@ -11,7 +11,6 @@ import {
 } from 'next-intl/server'
 import type { Translation } from 'vanilla-cookieconsent'
 
-import { Providers } from '@/app/[locale]/providers'
 import { CookieBanner } from '@/components/CookieBanner'
 import { pickClientMessages } from '@/i18n/client-messages'
 import { getPathname } from '@/i18n/navigation'
@@ -137,11 +136,7 @@ export default async function LocaleLayout({ children }: Props) {
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
       </head>
       <body className="isolate flex min-h-full bg-white dark:bg-slate-900">
-        {/* Shared by every route group, so the theme provider (and its inline
-            script) isn't remounted when navigating between them. */}
-        <NextIntlClientProvider messages={messages}>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
         <CookieBanner locale={locale} translations={cookieBannerTranslations} />
       </body>
     </html>

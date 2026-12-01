@@ -199,51 +199,6 @@
   --sidebar-ring: oklch(0.723 0.014 214.4);
 }
 
-.dark {
-  --background: oklch(0.148 0.004 228.8);
-  --foreground: oklch(0.987 0.002 197.1);
-  --card: oklch(0.218 0.008 223.9);
-  --card-foreground: oklch(0.987 0.002 197.1);
-  --popover: oklch(0.218 0.008 223.9);
-  --popover-foreground: oklch(0.987 0.002 197.1);
-  --primary: #3cb486; /* brand green */
-  --primary-foreground: oklch(0.148 0.004 228.8);
-  --warning: #f5b51a; /* brand yellow */
-  --warning-foreground: oklch(0.148 0.004 228.8);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.275 0.011 216.9);
-  --muted-foreground: oklch(0.723 0.014 214.4);
-  --accent: oklch(0.275 0.011 216.9);
-  --accent-foreground: oklch(0.987 0.002 197.1);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.56 0.021 213.5);
-  --chart-1: oklch(0.879 0.169 91.605);
-  --chart-2: oklch(0.769 0.188 70.08);
-  --chart-3: oklch(0.666 0.179 58.318);
-  --chart-4: oklch(0.555 0.163 48.998);
-  --chart-5: oklch(0.473 0.137 46.201);
-  --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-4: #c98500;
-  --series-5: #d55181;
-  --series-6: #008300;
-  --tier-1: #184f95;
-  --tier-2: #3987e5;
-  --tier-3: #9ec5f4;
-  --sidebar: oklch(0.218 0.008 223.9);
-  --sidebar-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-primary: oklch(0.723 0.219 149.579);
-  --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-  --sidebar-accent: oklch(0.275 0.011 216.9);
-  --sidebar-accent-foreground: oklch(0.987 0.002 197.1);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.56 0.021 213.5);
-}
-
 /* Dashboard shell: a soft indigo-tinted frame (top bar + sidebar) around
    white content, with a light-blue pill for the current page. Scoped to the
    dashboard so the public site keeps its own colours. The mobile sidebar
@@ -257,17 +212,5 @@
   --nav-active-foreground: #0b3f8a;
   --action: #0073ea;
   --action-hover: #0060c2;
-  --action-foreground: #ffffff;
-}
-
-.dark .dashboard-shell,
-.dark [data-slot="sidebar"][data-mobile="true"] {
-  --sidebar: oklch(0.2 0.012 270);
-  --sidebar-accent: oklch(0.26 0.016 270);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --nav-active: oklch(0.36 0.09 258 / 55%);
-  --nav-active-foreground: oklch(0.93 0.04 255);
-  --action: #2f8cf0;
-  --action-hover: #4b9ef5;
   --action-foreground: #ffffff;
 }

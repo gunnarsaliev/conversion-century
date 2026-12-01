@@ -7,7 +7,6 @@ import { ArrowUp, Loader2, RotateCcw, Sparkles, Square } from "lucide-react";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 import * as React from "react";
 
 import {
@@ -72,16 +71,11 @@ const Markdown = ({ text }: { text: string }) => {
   );
 };
 
-// Animated WebGL orb above the empty state: src/components/shader5.tsx in
-// light mode, shader9.tsx in dark mode. Loaded in the browser only, so
-// three.js stays out of the server render and the initial bundle; a soft
-// circle stands in while it loads (and before the theme is known).
+// Animated WebGL orb above the empty state (src/components/shader5.tsx).
+// Loaded in the browser only, so three.js stays out of the server render and
+// the initial bundle; a soft circle stands in while it loads.
 const orbPlaceholder = () => <div className="size-full rounded-full bg-primary/15" />;
 const Shader5 = dynamic(() => import("@/components/shader5").then((mod) => mod.Shader5), {
-  ssr: false,
-  loading: orbPlaceholder,
-});
-const Shader9 = dynamic(() => import("@/components/shader9").then((mod) => mod.Shader9), {
   ssr: false,
   loading: orbPlaceholder,
 });
@@ -89,21 +83,9 @@ const Shader9 = dynamic(() => import("@/components/shader9").then((mod) => mod.S
 const SHADER_UNIFORMS = {};
 
 const ShaderOrb = () => {
-  // undefined until next-themes knows the theme on the client.
-  const { resolvedTheme } = useTheme();
-  const Shader = resolvedTheme === "dark" ? Shader9 : Shader5;
-
   return (
     <div className="mx-auto mb-5 size-24 overflow-hidden rounded-full sm:size-28">
-      {resolvedTheme === undefined ? (
-        orbPlaceholder()
-      ) : (
-        <Shader
-          key={resolvedTheme}
-          uniforms={SHADER_UNIFORMS}
-          className="h-full max-h-none min-h-0"
-        />
-      )}
+      <Shader5 uniforms={SHADER_UNIFORMS} className="h-full max-h-none min-h-0" />
     </div>
   );
 };

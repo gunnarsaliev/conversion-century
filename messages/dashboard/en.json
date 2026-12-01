@@ -59,15 +59,6 @@
     "language": {
       "heading": "Language",
       "description": "Choose the language of the dashboard on this device."
-    },
-    "theme": {
-      "heading": "Theme",
-      "description": "Choose how the dashboard looks on this device.",
-      "options": {
-        "light": "Light",
-        "dark": "Dark",
-        "system": "System"
-      }
     }
   },
   "Celebrations": {

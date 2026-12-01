@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useTheme } from "next-themes";
 import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useSwitchLocale } from "@/i18n/use-switch-locale";
@@ -10,12 +8,6 @@ import { Menu } from "@base-ui/react/menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import type { Media, User } from "../../payload-types";
-
-const themes = [
-  { name: "Light", value: "light" },
-  { name: "Dark", value: "dark" },
-  { name: "System", value: "system" },
-];
 
 const otherLocale: Record<string, "en" | "bg"> = {
   bg: "en",
@@ -32,38 +24,16 @@ const popupClassName = cn(
   "dark:border-slate-700 dark:bg-slate-800",
 );
 
-function CheckIcon(props: React.ComponentPropsWithoutRef<"svg">) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      {...props}
-    >
-      <path d="m2.5 8.5 4 4 7-9" />
-    </svg>
-  );
-}
-
 export function AvatarMenu({ user }: { user?: User | null }) {
   const router = useRouter();
   const switchLocale = useSwitchLocale();
   const locale = useLocale();
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
 
   const profileImage =
     user?.profileImage && typeof user.profileImage === "object"
       ? (user.profileImage as Media)
       : null;
   const initial = user?.email?.[0]?.toUpperCase() ?? "U";
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
 
   const nextLocale = otherLocale[locale] ?? "en";
 
@@ -97,40 +67,6 @@ export function AvatarMenu({ user }: { user?: User | null }) {
       <Menu.Portal>
         <Menu.Positioner side="bottom" align="end" sideOffset={8} className="z-[60]">
           <Menu.Popup className={popupClassName}>
-            {mounted && (
-              <Menu.SubmenuRoot>
-                <Menu.SubmenuTrigger className={cn(itemClassName, "flex items-center justify-between")}>
-                  Theme
-                  <span className="ml-3 text-xs text-slate-400 capitalize dark:text-slate-500">
-                    {theme}
-                  </span>
-                </Menu.SubmenuTrigger>
-                <Menu.Portal>
-                  <Menu.Positioner side="right" align="start" sideOffset={4} className="z-[60]">
-                    <Menu.Popup className={popupClassName}>
-                      <Menu.RadioGroup value={theme} onValueChange={setTheme}>
-                        {themes.map((t) => (
-                          <Menu.RadioItem
-                            key={t.value}
-                            value={t.value}
-                            className={cn(
-                              itemClassName,
-                              "grid grid-cols-[1rem_1fr] items-center gap-2",
-                            )}
-                          >
-                            <Menu.RadioItemIndicator className="col-start-1">
-                              <CheckIcon className="h-3.5 w-3.5" />
-                            </Menu.RadioItemIndicator>
-                            <span className="col-start-2">{t.name}</span>
-                          </Menu.RadioItem>
-                        ))}
-                      </Menu.RadioGroup>
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.SubmenuRoot>
-            )}
-
             <Menu.Item
               className={cn(itemClassName, "flex items-center justify-between")}
               onClick={() => switchLocale(nextLocale)}
