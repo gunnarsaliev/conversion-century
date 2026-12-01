@@ -12,6 +12,11 @@ interface TableOfContentsProps {
   className?: string;
 }
 
+const TITLE: Record<"en" | "bg", string> = {
+  en: "ON THIS PAGE",
+  bg: "Съдържание на статията",
+};
+
 const TableOfContents = ({
   content,
   locale = "en",
@@ -51,7 +56,7 @@ const TableOfContents = ({
 
   return (
     <nav className={cn("mt-2 lg:mt-4", className)}>
-      <span className="text-xs font-medium">ON THIS PAGE</span>
+      <span className="text-xs font-medium">{TITLE[locale]}</span>
       <ul className="mt-2 space-y-1">
         {headings.map((heading) => (
           <li key={heading.id}>

@@ -13,6 +13,7 @@ import { TrustStrip4 } from "@/components/trust-strip4";
 import { StaticPageJsonLd } from "@/components/static-page-json-ld";
 import { staticPageMetadata } from "@/lib/seo/pages";
 import { LEAD_STATUSES } from "@/lib/client-status";
+import { formatPercent } from "@/lib/format-percent";
 
 // `fallbackPercent` is shown until clients have a business size set.
 const BUSINESS_SIZES = [
@@ -24,9 +25,6 @@ const BUSINESS_SIZES = [
 // Categorical slots in fixed order — colour follows the slice's rank here,
 // so an industry past the sixth folds into "Other".
 const SERIES_COLORS = [1, 2, 3, 4, 5, 6].map((n) => `var(--series-${n})`);
-
-const formatPercent = (value: number, decimals: number) =>
-  `${value.toFixed(decimals)}%`;
 
 export async function generateMetadata() {
   return staticPageMetadata("clients");
@@ -161,7 +159,7 @@ export default async function ClientsPage({
       name: t(`sizes.${size.value}`),
       value: percent,
       color: `var(--tier-${index + 1})`,
-      displayValue: formatPercent(percent, 2),
+      displayValue: formatPercent(percent, locale, 2),
     };
   }).filter((item) => item.value > 0);
   const largestSize = sizeData.reduce<ChartCard5Item | undefined>(
@@ -203,7 +201,7 @@ export default async function ClientsPage({
         name: title,
         value: percent,
         color: SERIES_COLORS[index],
-        displayValue: formatPercent(percent, 0),
+        displayValue: formatPercent(percent, locale, 0),
       };
     },
   );

@@ -13,6 +13,7 @@ import { graph, articleSchema } from "@/lib/seo/schema";
 import { toLocale } from "@/lib/seo/site";
 import { slugStaticParams } from "@/lib/cms/slugs";
 import { findByLocalizedSlug } from "@/utilities/findByLocalizedSlug";
+import { formatPercent } from "@/lib/format-percent";
 
 type CaseStudyPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -105,7 +106,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
         overview={caseStudy.overview ?? undefined}
         image={image?.url ?? undefined}
         achievements={(caseStudy.achievements ?? []).map((achievement) => ({
-          value: `${achievement.number}%`,
+          value: formatPercent(achievement.number, locale),
           metric: achievement.metric,
         }))}
         description={

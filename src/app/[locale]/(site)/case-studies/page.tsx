@@ -8,6 +8,7 @@ import type { Client, Media } from "../../../../../payload-types";
 import { StaticPageJsonLd } from "@/components/static-page-json-ld";
 import { staticPageMetadata } from "@/lib/seo/pages";
 import { translated } from "@/utilities/findByLocalizedSlug";
+import { formatPercent } from "@/lib/format-percent";
 
 export async function generateMetadata() {
   return staticPageMetadata("caseStudies");
@@ -66,7 +67,9 @@ export default async function CaseStudiesPage({
       title: caseStudy.title,
       client: client?.companyName,
       overview: caseStudy.overview ?? undefined,
-      metric: topAchievement ? `${topAchievement.number}%` : undefined,
+      metric: topAchievement
+        ? formatPercent(topAchievement.number, locale)
+        : undefined,
       metricLabel: topAchievement?.metric,
       image: image?.url ?? undefined,
       href: `/case-studies/${caseStudy.slug ?? caseStudy.id}`,
