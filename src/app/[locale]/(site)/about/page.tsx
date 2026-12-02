@@ -15,6 +15,7 @@ import { StaticPageJsonLd } from "@/components/static-page-json-ld";
 import { staticPageMetadata } from "@/lib/seo/pages";
 import { cmsImage, filled, getAboutPage } from "@/lib/page-content";
 import { getTeamMembers } from "@/lib/team-members";
+import { toLocale } from "@/lib/seo/site";
 
 export async function generateMetadata() {
   return staticPageMetadata("about");
@@ -28,7 +29,7 @@ export default async function AboutPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const [members, t, about] = await Promise.all([
-    getTeamMembers(undefined, true),
+    getTeamMembers(toLocale(locale), undefined, true),
     getTranslations("About.leadership"),
     // Section copy and images (the `about-page` collection); each section
     // falls back to the `About` messages for whatever is empty there.

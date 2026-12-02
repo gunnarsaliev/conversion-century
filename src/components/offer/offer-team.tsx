@@ -9,7 +9,7 @@ export async function OfferTeam({
   offer: Offer;
   team: OfferStatic["team"];
 }) {
-  const members = await getTeamMembers(offer.teamUserIds);
+  const members = await getTeamMembers("bg", offer.teamUserIds); // offers are Bulgarian (lib/offers.ts)
 
   return (
     <OfferSection id="team" heading={team.header} description={team.description}>

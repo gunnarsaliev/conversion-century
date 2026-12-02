@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { adminOnlyCollection } from '../lib/roles'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { localizedSlugField } from '../utilities/localizedSlugField'
+import { metaTextFields } from '../fields/sectionFields'
 
 export const JobListings: CollectionConfig = {
   slug: 'job-listings',
@@ -81,6 +82,13 @@ export const JobListings: CollectionConfig = {
       type: 'richText',
       editor: lexicalEditor(),
       localized: true,
+    },
+    {
+      // Left empty, the title and the start of the listing text are used.
+      name: 'meta',
+      label: 'SEO',
+      type: 'group',
+      fields: metaTextFields,
     },
   ],
 }

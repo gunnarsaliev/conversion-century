@@ -45,8 +45,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!listing) return {}
 
   return buildMetadata({
-    title: listing.title,
-    description: truncate(plainDescription(listing)),
+    title: listing.meta?.title || listing.title,
+    description: listing.meta?.description || truncate(plainDescription(listing)),
     path: await localizedDocPath('job-listings', listing.id, '/careers'),
     locale: toLocale(locale),
   })

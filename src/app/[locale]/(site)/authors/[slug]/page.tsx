@@ -45,20 +45,21 @@ const formatDate = (value: string | null | undefined, locale: string) => {
 // redirects those to the slug URL). The Local API bypasses Users'
 // login-gated `read` access — needed so a logged-out visitor can view this
 // public author page. Cached across requests.
-async function getAuthor(slug: string) {
+async function getAuthor(slug: string, locale: string) {
   "use cache";
   cmsCache("users", "media");
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "users",
     where: { slug: { equals: slug } },
+    locale: toLocale(locale),
     depth: 1,
     limit: 1,
   });
   if (docs[0]) return docs[0];
   if (!/^\d+$/.test(slug)) return null;
   return payload
-    .findByID({ collection: "users", id: slug, depth: 1 })
+    .findByID({ collection: "users", id: slug, locale: toLocale(locale), depth: 1 })
     .catch(() => null);
 }
 
@@ -124,7 +125,7 @@ export async function generateMetadata({
   const { locale: rawLocale, slug } = await params;
   const page = await getPage(searchParams);
   const locale = toLocale(rawLocale);
-  const author = await getAuthor(slug);
+  const author = await getAuthor(slug, locale);
 
   if (!author || !publicName(author)) return {};
 
@@ -132,7 +133,7 @@ export async function generateMetadata({
   return paginatedMetadata(
     buildMetadata({
       title: publicName(author),
-      description: truncate(author.about) || author.jobTitle,
+      description: author.meta?.description || truncate(author.about) || author.jobTitle,
       path: authorPath(author),
       locale,
       image: mediaImage(author.profileImage),
@@ -149,7 +150,7 @@ export default async function AuthorPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  const author = await getAuthor(slug);
+  const author = await getAuthor(slug, locale);
 
   if (!author) {
     notFound();

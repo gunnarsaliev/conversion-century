@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import slugify from 'slugify'
 import { documentsField } from '../fields/documentsField'
+import { metaTextFields } from '../fields/sectionFields'
 import { adminOnly, adminOnlyCollection, adminOrEditor } from '../lib/roles'
 
 // Names may be in Cyrillic; the bg locale transliterates them to Latin.
@@ -58,13 +59,26 @@ export const Users: CollectionConfig = {
       type: 'text',
       required: false,
     },
+    // Job title and bio are shown on the public site (About page, author
+    // pages, offers), so they can differ per language. Without a Bulgarian
+    // version the English one is shown.
     {
       name: 'jobTitle',
       type: 'text',
+      localized: true,
     },
     {
       name: 'about',
       type: 'textarea',
+      localized: true,
+    },
+    {
+      // Author page (/authors/<slug>) search snippet. Left empty, the start
+      // of the bio is used.
+      name: 'meta',
+      label: 'SEO',
+      type: 'group',
+      fields: metaTextFields.filter((field) => 'name' in field && field.name === 'description'),
     },
     {
       // Public author page URL (/authors/<slug>). Generated from the name

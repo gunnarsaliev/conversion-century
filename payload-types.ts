@@ -223,6 +223,9 @@ export interface User {
   lastName?: string | null;
   jobTitle?: string | null;
   about?: string | null;
+  meta?: {
+    description?: string | null;
+  };
   /**
    * Author page URL. Generated from the name when left empty.
    */
@@ -1023,6 +1026,10 @@ export interface JobListing {
     };
     [k: string]: unknown;
   } | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -2406,6 +2413,11 @@ export interface UsersSelect<T extends boolean = true> {
   lastName?: T;
   jobTitle?: T;
   about?: T;
+  meta?:
+    | T
+    | {
+        description?: T;
+      };
   slug?: T;
   profileImage?: T;
   status?: T;
@@ -2814,6 +2826,12 @@ export interface JobListingsSelect<T extends boolean = true> {
   responsibilities?: T;
   requirements?: T;
   offer?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

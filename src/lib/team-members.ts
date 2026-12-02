@@ -17,11 +17,12 @@ export type TeamMember = {
 // Users' `read` access is gated to logged-in users; the local API bypasses
 // it, so only the public fields (name, job title, photo) are returned.
 //
-// With `ids`, returns just those users in that order. Without, returns
-// everyone with a photo, featured members first. With `activeOnly`, users
-// on leave or inactive are left out.
+// Job titles come in `locale`. With `ids`, returns just those users in that
+// order. Without, returns everyone with a photo, featured members first.
+// With `activeOnly`, users on leave or inactive are left out.
 // Cached across requests.
 export const getTeamMembers = async (
+  locale: "en" | "bg",
   ids?: readonly number[],
   activeOnly = false,
 ): Promise<TeamMember[]> => {
@@ -30,6 +31,7 @@ export const getTeamMembers = async (
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "users",
+    locale,
     where: {
       profileImage: { exists: true },
       ...(ids ? { id: { in: ids } } : {}),
