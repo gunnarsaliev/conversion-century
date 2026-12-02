@@ -1,5 +1,5 @@
 import { ValidationError, type CollectionConfig } from 'payload'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor, EXPERIMENTAL_TableFeature } from '@payloadcms/richtext-lexical'
 import { localizedSlugField } from '../utilities/localizedSlugField'
 import { metaFields } from '../fields/sectionFields'
 import { BLOG_CATEGORIES, BLOG_CATEGORY_LABELS, isBlogCategory } from '../lib/blog-categories'
@@ -106,7 +106,11 @@ export const Blog: CollectionConfig = {
     {
       name: 'content',
       type: 'richText',
-      editor: lexicalEditor(),
+      // Imported posts contain tables; without the table feature the admin
+      // editor can't load them (Lexical error #17: unknown node "table").
+      editor: lexicalEditor({
+        features: ({ defaultFeatures }) => [...defaultFeatures, EXPERIMENTAL_TableFeature()],
+      }),
       localized: true,
     },
     {
