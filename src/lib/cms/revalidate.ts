@@ -11,12 +11,38 @@ import type { CmsCollection } from "./cache";
 // Expires the cached public pages that read `tag` (see cmsCache). The
 // 'max' profile serves the stale page while the fresh one renders in the
 // background, so visitors never wait on Payload.
-function expire(tag: CmsCollection) {
+async function expire(tag: CmsCollection, req: PayloadRequest) {
+  // The MCP server streams its response, so this hook runs after the request
+  // is over, where Next.js silently drops revalidateTag. Ask the app to do it
+  // in a request of its own (src/endpoints/revalidateCms.ts).
+  if (req.payloadAPI === "MCP") {
+    await expireOverHttp(tag, req);
+    return;
+  }
   try {
     revalidateTag(tag, "max");
   } catch {
     // Outside a Next.js server (seed/migrate scripts run through
     // scripts/payload-esm.mjs) there is no cache to expire.
+  }
+}
+
+async function expireOverHttp(tag: CmsCollection, req: PayloadRequest) {
+  const secret = process.env.CRON_SECRET;
+  const origin = req.url ? new URL(req.url).origin : undefined;
+  if (!secret || !origin) {
+    req.payload.logger.warn(`[cms] can't expire "${tag}": CRON_SECRET or request URL missing`);
+    return;
+  }
+  try {
+    const response = await fetch(`${origin}/api/revalidate-cms`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ tags: [tag] }),
+    });
+    if (!response.ok) throw new Error(`status ${response.status}`);
+  } catch (error) {
+    req.payload.logger.warn(`[cms] expiring "${tag}" failed: ${String(error)}`);
   }
 }
 
@@ -65,7 +91,7 @@ export function withCmsRevalidation(
 ): CollectionConfig {
   const tag = collection.slug as CmsCollection;
   const ignored = new Set([...ALWAYS_PRIVATE, ...privateFields]);
-  const afterChange: CollectionAfterChangeHook = ({
+  const afterChange: CollectionAfterChangeHook = async ({
     doc,
     previousDoc,
     operation,
@@ -75,11 +101,11 @@ export function withCmsRevalidation(
     if (context.disableRevalidate || isDraftOnlySave(doc, req)) return doc;
     if (operation === "create" && skipCreate) return doc;
     if (operation === "update" && onlyPrivateChanges(doc, previousDoc, ignored)) return doc;
-    expire(tag);
+    await expire(tag, req);
     return doc;
   };
-  const afterDelete: CollectionAfterDeleteHook = ({ doc, context }) => {
-    if (!context.disableRevalidate) expire(tag);
+  const afterDelete: CollectionAfterDeleteHook = async ({ doc, context, req }) => {
+    if (!context.disableRevalidate) await expire(tag, req);
     return doc;
   };
   return {

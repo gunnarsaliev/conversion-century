@@ -2,23 +2,26 @@ import { cacheLife, cacheTag } from "next/cache";
 
 // Payload collections the public site reads. Each one is also the cache tag
 // that src/lib/cms/revalidate.ts expires when a doc in it changes.
-export type CmsCollection =
-  | "about-page"
-  | "blog"
-  | "case-studies"
-  | "clients"
-  | "contacts"
-  | "events"
-  | "faqs"
-  | "home-page"
-  | "industries"
-  | "job-listings"
-  | "media"
-  | "page-meta"
-  | "services"
-  | "solutions"
-  | "testimonials"
-  | "users";
+export const CMS_COLLECTIONS = [
+  "about-page",
+  "blog",
+  "case-studies",
+  "clients",
+  "contacts",
+  "events",
+  "faqs",
+  "home-page",
+  "industries",
+  "job-listings",
+  "media",
+  "page-meta",
+  "services",
+  "solutions",
+  "testimonials",
+  "users",
+] as const;
+
+export type CmsCollection = (typeof CMS_COLLECTIONS)[number];
 
 // Call first thing inside a `'use cache'` function that reads Payload, with
 // every collection it reads. Results stay cached across requests and are

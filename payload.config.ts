@@ -39,6 +39,7 @@ import { clearUploadedFileAfterProcessing } from './src/utilities/clearUploadedF
 import { exportAll } from './src/endpoints/exportAll'
 import { backupToR2, isAuthorized } from './src/endpoints/backupToR2'
 import { seoRedirects } from './src/endpoints/seoRedirects'
+import { revalidateCms } from './src/endpoints/revalidateCms'
 import { withCmsRevalidation } from './src/lib/cms/revalidate'
 import { payloadMcpPlugin } from './src/lib/mcp-plugin'
 
@@ -59,7 +60,7 @@ export default buildConfig({
   // GET /api/seo-redirects: enabled redirects, read by src/proxy.ts.
   // GET /api/backup-to-r2: weekly backup ZIP to the private R2 bucket
   // (Vercel Cron in vercel.json, needs CRON_SECRET).
-  endpoints: [exportAll, seoRedirects, backupToR2],
+  endpoints: [exportAll, seoRedirects, backupToR2, revalidateCms],
 
   // Collections the public site reads are wrapped so an edit refreshes the
   // cached pages that show them (see src/lib/cms). Users, Clients and
