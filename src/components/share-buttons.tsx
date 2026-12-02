@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
+import { EXTERNAL_LINK_REL } from "@/lib/external-link";
 
 // Share options that work in every browser:
 // - "Share…" opens the device's own share sheet (Web Share API). It only
@@ -175,7 +176,7 @@ export function ShareButtons({
             className={itemClass}
             aria-label={t(key)}
             title={t(key)}
-            {...(newTab && { target: "_blank", rel: "noopener noreferrer" })}
+            {...(newTab && { target: "_blank", rel: EXTERNAL_LINK_REL })}
           >
             <Icon className="size-4" aria-hidden="true" />
           </a>
