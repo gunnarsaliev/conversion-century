@@ -12,6 +12,16 @@ const nextConfig = {
   // Partial prerendering: static shell + 'use cache' data, dynamic parts
   // stream in <Suspense>. See src/lib/cms for the cached Payload reads.
   cacheComponents: true,
+  // Crawlers that get metadata (title, canonical, robots) in <head> instead of
+  // streamed into <body>. Pages whose metadata reads the request (?page= on
+  // /blog, /events-and-media, author pages) can't put it in the prerendered
+  // shell, so everyone else gets it streamed. Next's default list
+  // (next/dist/shared/lib/router/utils/html-bots.js, copied here because
+  // setting this option replaces it) leaves out Googlebot, which renders JS,
+  // and SEO audit crawlers, which then flag the canonical as outside <head>.
+  // These bots skip the static shell and render the page per request.
+  htmlLimitedBots:
+    /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|Googlebot|Screaming Frog|Sitebulb|AhrefsBot|AhrefsSiteAudit|SemrushBot|SiteAuditBot|rogerbot|DeepCrawl|Lumar|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot|Claude-User|Claude-SearchBot|validator\.w3\.org|W3C_Validator|Validator\.nu/i,
   pageExtensions: ['js', 'jsx', 'md', 'ts', 'tsx'],
   // Loaded from node_modules at runtime instead of being bundled; renders the
   // offer PDF in special-offer/pdf.

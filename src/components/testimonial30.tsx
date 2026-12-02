@@ -77,8 +77,8 @@ const Testimonial30 = ({ testimonials, className }: Testimonial30Props) => {
               className="items-center"
             >
               <AccordionTrigger className="hover:no-underline">
-                <div className="flex flex-1 items-center gap-4">
-                  <div className="flex max-w-3xs flex-1 items-center gap-4">
+                <span className="flex flex-1 items-center gap-4">
+                  <span className="flex max-w-3xs flex-1 items-center gap-4">
                     {testimonial.logoUrl && (
                       <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white p-1">
                         <LogoImage
@@ -90,14 +90,14 @@ const Testimonial30 = ({ testimonials, className }: Testimonial30Props) => {
                         />
                       </span>
                     )}
-                    <p className="text-lg font-medium tracking-tight">
+                    <span className="text-lg font-medium tracking-tight">
                       {testimonial.company}
-                    </p>
-                  </div>
-                  <p className="hidden text-base font-normal text-muted-foreground md:block">
+                    </span>
+                  </span>
+                  <span className="hidden text-base font-normal text-muted-foreground md:block">
                     {testimonial.name}
-                  </p>
-                </div>
+                  </span>
+                </span>
               </AccordionTrigger>
               <AccordionContent className="flex flex-col gap-12 px-0 py-4 md:flex-row md:items-center md:py-9 lg:px-12">
                 {testimonial.logoUrl && (

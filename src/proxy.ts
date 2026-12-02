@@ -7,6 +7,12 @@ import {
   isAbsoluteUrl,
   type RedirectRule,
 } from '@/lib/seo/redirects'
+import {
+  checkRoute,
+  SLUG_SECTIONS,
+  type KnownSlugs,
+  type SlugSection,
+} from '@/lib/seo/known-routes'
 
 const handleI18nRouting = createMiddleware(routing)
 
@@ -102,6 +108,77 @@ async function seoRedirect(request: NextRequest, event: NextFetchEvent) {
   return NextResponse.redirect(destination, rule.statusCode === '302' ? 302 : 301)
 }
 
+// Published slugs from GET /api/known-slugs, for answering unknown URLs with
+// a real 404 (see lib/seo/known-routes). Kept in memory per instance like the
+// redirects, but a slug that isn't in the list triggers a refetch first (at
+// most every KNOWN_SLUGS_RECHECK_MS), so a page published a moment ago is
+// never 404'd. If the list can't be loaded, URLs pass through to the page,
+// which still shows its (soft) 404.
+const KNOWN_SLUGS_TTL_MS = 5 * 60_000
+const KNOWN_SLUGS_RECHECK_MS = 5_000
+type SlugSets = Record<SlugSection, Set<string>>
+let knownSlugs: { sets: SlugSets; fetchedAt: number } | null = null
+let knownSlugsRequest: Promise<SlugSets | null> | null = null
+
+function fetchKnownSlugs(request: NextRequest) {
+  knownSlugsRequest ??= fetch(new URL('/api/known-slugs', request.url), {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(3000),
+  })
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`known-slugs: ${response.status}`)
+      const lists = (await response.json()) as KnownSlugs
+      const sets = Object.fromEntries(
+        SLUG_SECTIONS.map((section) => [section, new Set(lists[section] ?? [])]),
+      ) as SlugSets
+      knownSlugs = { sets, fetchedAt: Date.now() }
+      return sets
+    })
+    .catch(() => {
+      // Keep the last list (if any); retry after KNOWN_SLUGS_RECHECK_MS.
+      if (knownSlugs) knownSlugs.fetchedAt = Date.now()
+      return knownSlugs?.sets ?? null
+    })
+    .finally(() => {
+      knownSlugsRequest = null
+    })
+  return knownSlugsRequest
+}
+
+// true/false, or null when there is no list to answer from.
+async function isKnownSlug(
+  request: NextRequest,
+  event: NextFetchEvent,
+  section: SlugSection,
+  slug: string,
+) {
+  let sets = knownSlugs?.sets ?? (await fetchKnownSlugs(request))
+  if (!sets) return null
+  if (sets[section].has(slug)) {
+    if (knownSlugs && Date.now() - knownSlugs.fetchedAt >= KNOWN_SLUGS_TTL_MS) {
+      // Refresh in the background so unpublished pages drop out.
+      event.waitUntil(fetchKnownSlugs(request))
+    }
+    return true
+  }
+  if (knownSlugs && Date.now() - knownSlugs.fetchedAt >= KNOWN_SLUGS_RECHECK_MS) {
+    sets = await fetchKnownSlugs(request)
+    if (!sets) return null
+  }
+  return sets[section].has(slug)
+}
+
+// Does the (internal, post-i18n) path match a page? See lib/seo/known-routes.
+async function routeExists(
+  request: NextRequest,
+  event: NextFetchEvent,
+  segments: string[],
+) {
+  const check = checkRoute(segments)
+  if (check.kind !== 'slug') return check.kind === 'ok'
+  return (await isKnownSlug(request, event, check.section, check.slug)) !== false
+}
+
 // The matcher below skips dotted paths, so without this `/.well-known/x` would
 // reach `[locale]` with ".well-known" as the locale and fail in CMS queries.
 // No page lives under a dotted first segment. Single segments like `/foo.txt`
@@ -168,6 +245,14 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
         '/',
       )
       return NextResponse.rewrite(new URL(localizedPathname, request.url), {
+        headers: response.headers,
+      })
+    }
+
+    // Unknown URLs get the site's 404 page with a real 404 status, rather
+    // than [...rest] / a [slug] page's notFound() under a 200.
+    if (!(await routeExists(request, event, rest))) {
+      return NextResponse.rewrite(new URL(`/${locale}/page-not-found`, request.url), {
         headers: response.headers,
       })
     }
