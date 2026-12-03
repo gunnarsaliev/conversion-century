@@ -33,6 +33,18 @@ export const CaseStudies: CollectionConfig = {
       },
     },
     {
+      // The services behind these results. The case study links to them, and
+      // each service page links back to its case studies.
+      name: 'services',
+      type: 'relationship',
+      relationTo: 'services',
+      hasMany: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Services behind these results. Linked from this case study and from each service page.',
+      },
+    },
+    {
       // Shown to search engines as the article's datePublished. Left empty,
       // the creation date is used.
       name: 'publishedAt',

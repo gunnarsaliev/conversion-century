@@ -13,7 +13,7 @@ import { Testimonial30 } from "@/components/testimonial30";
 import { getClientTestimonials } from "@/lib/client-testimonials";
 import { slugStaticParams } from "@/lib/cms/slugs";
 import { findByLocalizedSlug } from "@/utilities/findByLocalizedSlug";
-import { getRelated } from "@/lib/cms/related";
+import { getRelated, getServiceCaseStudies } from "@/lib/cms/related";
 import { RelatedLinks } from "@/components/related-links";
 import { Hero297 } from "@/components/hero297";
 import { Feature67 } from "@/components/feature67";
@@ -135,10 +135,11 @@ export default async function ServiceDetailPage({
     service.image && typeof service.image === "object" ? service.image : null;
 
 
-  const [testimonials, homeHero, otherServices, t, tCommon] = await Promise.all([
+  const [testimonials, homeHero, otherServices, caseStudies, t, tCommon] = await Promise.all([
     getClientTestimonials(),
     getHomeHero(),
     getRelated("services", locale, service.id),
+    getServiceCaseStudies(service.id, locale),
     getTranslations("ServicesPage"),
     getTranslations("Common"),
   ]);
@@ -249,6 +250,12 @@ export default async function ServiceDetailPage({
       <Priorities section={service.teamExtension} className="bg-yellow-50 py-16" />
 
       <Testimonial30 testimonials={testimonials} />
+
+      {caseStudies.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+          <RelatedLinks heading={t("caseStudies")} items={caseStudies} />
+        </section>
+      )}
 
       {faq?.items && faq.items.length > 0 ? (
         <Faq28

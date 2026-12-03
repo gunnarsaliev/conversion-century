@@ -1073,6 +1073,10 @@ export interface CaseStudy {
   generateSlug?: boolean | null;
   slug: string;
   client?: (number | null) | Client;
+  /**
+   * Services behind these results. Linked from this case study and from each service page.
+   */
+  services?: (number | Service)[] | null;
   publishedAt?: string | null;
   image?: (number | null) | Media;
   overview?: string | null;
@@ -2856,6 +2860,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   client?: T;
+  services?: T;
   publishedAt?: T;
   image?: T;
   overview?: T;

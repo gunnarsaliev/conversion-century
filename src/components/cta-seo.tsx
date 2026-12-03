@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 
 const STEP_KEYS = ["tell", "review", "consult", "nextSteps"] as const
+const TRUST_KEYS = ["noLockIn", "seniorLed", "trackRecord"] as const
 
 export function SeoCta() {
   const t = useTranslations("SeoCta")
@@ -30,6 +31,14 @@ export function SeoCta() {
           >
             {t("cta")}
           </Button>
+          <ul className="mt-4 flex flex-wrap gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            {TRUST_KEYS.map((key, i) => (
+              <li key={key} className="flex gap-2">
+                {i > 0 && <span aria-hidden="true">•</span>}
+                {t(`trust.${key}`)}
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* Right column */}

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical";
 
 import { CaseStudy1 } from "@/components/case-study1";
@@ -14,6 +14,8 @@ import { toLocale } from "@/lib/seo/site";
 import { slugStaticParams } from "@/lib/cms/slugs";
 import { findByLocalizedSlug } from "@/utilities/findByLocalizedSlug";
 import { formatPercent } from "@/lib/format-percent";
+import { serviceLinks } from "@/lib/cms/related";
+import { RelatedLinks } from "@/components/related-links";
 
 type CaseStudyPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -30,6 +32,7 @@ const getCaseStudy = cache((slug: string, locale: string) =>
     populate: {
       clients: { companyName: true, logo: true, industries: true },
       industries: { title: true, slug: true },
+      services: { name: true, slug: true, image: true, meta: { description: true } },
     },
   }),
 );
@@ -83,6 +86,8 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
 
   const seoLocale = toLocale(locale);
   const path = await localizedDocPath("case-studies", caseStudy.id, "/case-studies");
+  const t = await getTranslations("CaseStudyPage");
+  const services = serviceLinks(caseStudy.services);
 
   return (
     <>
@@ -130,6 +135,11 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
             : undefined
         }
       />
+      {services.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+          <RelatedLinks heading={t("services")} items={services} />
+        </section>
+      )}
     </>
   );
 }

@@ -185,6 +185,11 @@
     "heading": "Let's Find Out Whether SEO Is the Right Next Step",
     "description": "Every potential partnership begins with an honest conversation. We will learn about your business, review your current position and explore whether organic search can support your goals.",
     "cta": "Book a FREE Consultation",
+    "trust": {
+      "noLockIn": "No long-term lock-in",
+      "seniorLed": "100% senior-led audits",
+      "trackRecord": "Proven enterprise track record"
+    },
     "stepsHeading": "What happens next?",
     "steps": {
       "tell": "You tell us about your business, website and objectives.",
@@ -662,13 +667,17 @@
     "showMore": "Show More",
     "showLess": "Show Less"
   },
+  "CaseStudyPage": {
+    "services": "Services behind these results"
+  },
   "ServicesPage": {
     "heading": "Our Services",
     "description": "Explore the ways we help businesses grow organic search visibility and revenue.",
     "empty": "No services are available yet.",
     "learnMore": "Learn more",
     "breadcrumb": "Services",
-    "otherServices": "Check other services"
+    "otherServices": "Check other services",
+    "caseStudies": "Results from this service"
   },
   "FaqsPage": {
     "heading": "Frequently asked questions",

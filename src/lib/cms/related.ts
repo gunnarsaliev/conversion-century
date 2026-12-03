@@ -3,7 +3,7 @@ import config from "@payload-config";
 
 import { cmsCache } from "@/lib/cms/cache";
 import { translated } from "@/utilities/findByLocalizedSlug";
-import type { Media } from "../../../payload-types";
+import type { Media, Service } from "../../../payload-types";
 
 export interface RelatedItem {
   title: string;
@@ -55,4 +55,45 @@ export async function getRelated(
         : undefined,
     description: doc.meta?.description ?? undefined,
   }));
+}
+
+const mediaUrl = (image: unknown) =>
+  image && typeof image === "object" ? ((image as Media).url ?? undefined) : undefined;
+
+// The case studies that list `serviceId` among their services, newest
+// first, for the "Results from this service" section of a service page.
+export async function getServiceCaseStudies(
+  serviceId: number,
+  locale: string,
+): Promise<RelatedItem[]> {
+  "use cache";
+  cmsCache("case-studies", "media");
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({
+    collection: "case-studies",
+    locale: locale as "en" | "bg",
+    where: { ...translated, services: { contains: serviceId } },
+    depth: 1,
+    limit: 3,
+    sort: "-publishedAt",
+    select: { title: true, slug: true, image: true, overview: true, meta: { description: true } },
+  });
+  return docs.map((doc) => ({
+    title: doc.title,
+    href: `/case-studies/${doc.slug ?? doc.id}`,
+    image: mediaUrl(doc.image),
+    description: doc.meta?.description ?? doc.overview ?? undefined,
+  }));
+}
+
+// A case study's services as related links.
+export function serviceLinks(services: unknown[] | null | undefined): RelatedItem[] {
+  return (services ?? [])
+    .filter((service): service is Service => typeof service === "object" && service !== null)
+    .map((service) => ({
+      title: service.name,
+      href: `/services/${service.slug ?? service.id}`,
+      image: mediaUrl(service.image),
+      description: service.meta?.description ?? undefined,
+    }));
 }
