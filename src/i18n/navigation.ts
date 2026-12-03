@@ -65,10 +65,24 @@ type LinkProps = Omit<ComponentProps<typeof navigation.Link>, 'href'> & {
   href: Href
 }
 
+// "/about#team" → { pathname: '/about', hash: '#team' }, so the path part is
+// localized (/bg/za-nas#team) instead of left as is (/bg/about#team, which
+// redirects). Link keeps an href object's search and hash; getPathname and
+// redirect don't, so they get toHref's plain string.
+function toLinkHref(href: Href) {
+  if (typeof href !== 'string' || !href.startsWith('/')) return toHref(href)
+  const match = /^([^?#]*)(\?[^#]*)?(#.*)?$/.exec(href)
+  if (!match || (!match[2] && !match[3])) return toHref(href)
+  const [, path, search, hash] = match
+  const localized = toHref(path || '/')
+  if (typeof localized !== 'object') return href
+  return { ...localized, ...(search && { search }), ...(hash && { hash }) }
+}
+
 export function Link({ href, ...props }: LinkProps) {
   return createElement(navigation.Link, {
     ...props,
-    href: toHref(href),
+    href: toLinkHref(href),
   } as ComponentProps<typeof navigation.Link>)
 }
 
