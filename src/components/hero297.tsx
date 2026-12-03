@@ -20,7 +20,7 @@ const Hero297 = ({ badge, heading, description, className }: Hero297Props) => {
         <div className="flex flex-col justify-between gap-12 lg:flex-row lg:items-start">
           <div className="flex w-full flex-col gap-8 lg:max-w-xl">
             {badge && (
-              <Badge className="rounded-full bg-primary/10 px-3 py-1 text-primary">
+              <Badge className="rounded-full bg-primary/10 px-3 py-1 text-primary-700">
                 {badge.text}
               </Badge>
             )}

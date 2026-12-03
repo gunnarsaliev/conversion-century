@@ -134,7 +134,7 @@ const Feature13 = (props: Props) => {
         {(eyebrow || heading || description) && (
           <div className="mx-auto mb-9 max-w-5xl text-center lg:mb-14">
             {eyebrow && (
-              <p className="mb-3 text-sm font-semibold tracking-wide text-primary uppercase">
+              <p className="mb-3 text-sm font-semibold tracking-wide text-primary-700 uppercase">
                 {eyebrow}
               </p>
             )}

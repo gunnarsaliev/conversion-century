@@ -240,17 +240,23 @@ const CaseStudies8 = (props: Props) => {
             ))}
           </CarouselContent>
         </Carousel>
-        <div className="mt-8 flex justify-center gap-2">
+        <div className="mt-8 flex justify-center gap-1">
           {items.map((_, index) => (
+            // A 24px tap target (WCAG 2.2 target size) around the 8px dot.
             <button
               key={index}
               type="button"
-              className={`h-2 w-2 rounded-full transition-colors ${
-                currentSlide === index ? "bg-primary" : "bg-primary/20"
-              }`}
+              className="flex size-6 items-center justify-center rounded-full"
               onClick={() => carouselApi?.scrollTo(index)}
               aria-label={t("goToSlide", { number: index + 1 })}
-            />
+            >
+              <span
+                aria-hidden="true"
+                className={`size-2 rounded-full transition-colors ${
+                  currentSlide === index ? "bg-primary" : "bg-primary/20"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

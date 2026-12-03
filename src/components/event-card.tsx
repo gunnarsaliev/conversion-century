@@ -65,7 +65,7 @@ export const EventCard = ({
           )}
         </div>
         {typeLabel && (
-          <span className="text-sm font-semibold text-primary">{typeLabel}</span>
+          <span className="text-sm font-semibold text-primary-700">{typeLabel}</span>
         )}
       </CardFooter>
     </Card>

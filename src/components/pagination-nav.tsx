@@ -54,8 +54,9 @@ export async function PaginationNav({
         {page > 1 && (
           <li>
             <NextLink href={hrefFor(page - 1)} rel="prev" className={linkClass}>
-              <ChevronLeft className="size-4" />
-              <span className="hidden sm:inline">{t("previous")}</span>
+              <ChevronLeft className="size-4" aria-hidden="true" />
+              {/* Visually hidden on mobile, but still the link's name. */}
+              <span className="sr-only sm:not-sr-only">{t("previous")}</span>
             </NextLink>
           </li>
         )}
@@ -83,8 +84,8 @@ export async function PaginationNav({
         {page < totalPages && (
           <li>
             <NextLink href={hrefFor(page + 1)} rel="next" className={linkClass}>
-              <span className="hidden sm:inline">{t("next")}</span>
-              <ChevronRight className="size-4" />
+              <span className="sr-only sm:not-sr-only">{t("next")}</span>
+              <ChevronRight className="size-4" aria-hidden="true" />
             </NextLink>
           </li>
         )}

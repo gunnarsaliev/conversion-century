@@ -46,7 +46,7 @@ const PRINCIPLE_ICONS = { Search, ShieldCheck, MessagesSquare, Sprout, FlaskConi
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-semibold tracking-wide text-primary uppercase">{children}</p>
+    <p className="text-sm font-semibold tracking-wide text-primary-700 uppercase">{children}</p>
   );
 }
 
@@ -132,7 +132,7 @@ export function AboutStory({ content }: { content?: AboutPage["story"] }) {
                 aria-hidden="true"
                 className="absolute top-1.5 -left-[37px] size-[9px] rounded-full bg-primary ring-4 ring-background"
               />
-              <p className="text-sm font-semibold text-primary">{year}</p>
+              <p className="text-sm font-semibold text-primary-700">{year}</p>
               <h3 className="mt-1 text-xl font-semibold tracking-tight">{title}</h3>
               <div className="mt-3 space-y-3 text-base leading-relaxed text-muted-foreground">
                 <Paragraphs text={text ?? ""} />

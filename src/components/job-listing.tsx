@@ -56,7 +56,7 @@ export default function JobListing({
       </Link>
 
       <header className="mt-8 max-w-3xl">
-        <p className="text-sm font-semibold text-primary">{t('listing.eyebrow')}</p>
+        <p className="text-sm font-semibold text-primary-700">{t('listing.eyebrow')}</p>
         <h1 className="mt-2 text-3xl leading-tight font-semibold tracking-[-1px] text-foreground sm:text-4xl md:text-5xl">
           {title}
         </h1>

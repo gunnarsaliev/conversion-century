@@ -54,7 +54,7 @@ const FounderLetter = (props: Props) => {
       <div className={cn("container mx-auto py-16 lg:py-24", contentClassName)}>
         <div className="mx-auto mb-12 max-w-3xl text-center lg:mb-16">
           {eyebrow && (
-            <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+            <p className="text-sm font-semibold tracking-wide text-primary-700 uppercase">
               {eyebrow}
             </p>
           )}

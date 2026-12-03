@@ -155,33 +155,36 @@ const Footer3 = ({
                 <li className="font-medium">
                   <a
                     href="https://www.facebook.com/people/Conversion-Century-Ltd/100086510380518/"
+                    aria-label="Facebook"
                     target="_blank"
                     rel={EXTERNAL_LINK_REL}
                   >
                     <span className="flex size-12 items-center justify-center rounded-full bg-muted transition-colors hover:text-primary">
-                      <FaFacebookF className="size-6" />
+                      <FaFacebookF className="size-6" aria-hidden="true" />
                     </span>
                   </a>
                 </li>
                 <li className="font-medium">
                   <a
                     href="https://www.instagram.com/conversioncentury/"
+                    aria-label="Instagram"
                     target="_blank"
                     rel={EXTERNAL_LINK_REL}
                   >
                     <span className="flex size-12 items-center justify-center rounded-full bg-muted transition-colors hover:text-primary">
-                      <FaInstagram className="size-6" />
+                      <FaInstagram className="size-6" aria-hidden="true" />
                     </span>
                   </a>
                 </li>
                 <li className="font-medium">
                   <a
                     href="https://www.linkedin.com/company/conversion-century/"
+                    aria-label="LinkedIn"
                     target="_blank"
                     rel={EXTERNAL_LINK_REL}
                   >
                     <span className="flex size-12 items-center justify-center rounded-full bg-muted transition-colors hover:text-primary">
-                      <FaLinkedin className="size-6" />
+                      <FaLinkedin className="size-6" aria-hidden="true" />
                     </span>
                   </a>
                 </li>

@@ -82,7 +82,7 @@ const NewsletterForm = () => {
             link: (chunks) => (
               <Link
                 href="/legal/privacy-policy"
-                className="text-primary hover:underline"
+                className="text-primary underline underline-offset-2 hover:text-primary/80"
               >
                 {chunks}
               </Link>
