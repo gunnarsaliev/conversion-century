@@ -1,13 +1,15 @@
 import { connection } from 'next/server'
 
 import { BLOG_CATEGORIES } from '@/lib/blog-categories'
+import { getListingPageCounts } from '@/lib/cms/page-counts'
 import { getPublishedSlugs } from '@/lib/cms/slugs'
-import type { KnownSlugs, SlugSection } from '@/lib/seo/known-routes'
+import type { KnownRoutes, KnownSlugs, SlugSection } from '@/lib/seo/known-routes'
 
-// GET /api/known-slugs: the published slugs of each CMS detail section, for
-// src/proxy.ts to answer unknown slugs with a real 404 (see
-// src/lib/seo/known-routes.ts). Public: these are the slugs of published
-// pages, which the sitemap lists anyway.
+// GET /api/known-slugs: the published slugs of each CMS detail section, and
+// the page count of each paginated listing, for src/proxy.ts to answer
+// unknown slugs and out-of-range ?page= with a real 404 (see
+// src/lib/seo/known-routes.ts). Public: the sitemap and the listings' own
+// pagination show the same.
 //
 // Each locale's slugs are merged: a Bulgarian page also answers to its
 // English slug (findByLocalizedSlug), so the proxy must let those through.
@@ -28,7 +30,8 @@ export async function GET() {
   // so a newly published page is listed right away.
   await connection()
 
-  const entries = await Promise.all(
+  const [entries, pages] = await Promise.all([
+    Promise.all(
     Object.entries(COLLECTIONS).map(async ([section, collection]) => {
       const [en, bg] = await Promise.all([
         getPublishedSlugs(collection, 'en'),
@@ -38,9 +41,12 @@ export async function GET() {
       if (section === 'blog') BLOG_CATEGORIES.forEach((category) => slugs.add(category))
       return [section, [...slugs]] as const
     }),
-  )
+    ),
+    getListingPageCounts(),
+  ])
 
-  return Response.json(Object.fromEntries(entries) as KnownSlugs, {
+  const body: KnownRoutes = { slugs: Object.fromEntries(entries) as KnownSlugs, pages }
+  return Response.json(body, {
     headers: { 'Cache-Control': 'no-store' },
   })
 }

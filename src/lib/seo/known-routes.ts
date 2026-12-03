@@ -28,6 +28,20 @@ export const SLUG_SECTIONS = [
 export type SlugSection = (typeof SLUG_SECTIONS)[number]
 export type KnownSlugs = Record<SlugSection, string[]>
 
+// GET /api/known-slugs's answer: the slugs, and each paginated listing's
+// page count keyed "<locale>/<internal path>" (src/lib/cms/page-counts.ts).
+export type KnownRoutes = { slugs: KnownSlugs; pages: Record<string, number> }
+
+// Is `?page=` valid for a listing with `pageCount` pages (undefined: not a
+// counted listing, which is left to the page)? Mirrors getPage in
+// src/lib/pagination.ts: absent is page 1, otherwise one positive integer.
+export function isValidPage(values: string[], pageCount: number | undefined) {
+  if (pageCount === undefined || values.length === 0) return true
+  if (values.length > 1 || !/^[1-9]\d*$/.test(values[0])) return false
+  const page = Number(values[0])
+  return page === 1 || page <= pageCount
+}
+
 // Sections with a listing page at /<section>. (careers has none: job
 // listings are listed on /open-positions.)
 const LISTING_SECTIONS = new Set<string>([

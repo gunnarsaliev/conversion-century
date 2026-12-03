@@ -25,10 +25,15 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
 function AccordionTrigger({
   className,
   children,
+  heading = true,
   ...props
-}: AccordionPrimitive.Trigger.Props) {
+}: AccordionPrimitive.Trigger.Props & {
+  // false: wrap the trigger in a <div> instead of an <h3>, for items whose
+  // label isn't a heading (e.g. a client's name on a testimonial).
+  heading?: boolean
+}) {
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header className="flex" render={heading ? undefined : <div />}>
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(

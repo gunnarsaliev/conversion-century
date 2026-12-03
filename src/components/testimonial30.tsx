@@ -76,7 +76,7 @@ const Testimonial30 = ({ testimonials, className }: Testimonial30Props) => {
               value={index.toString()}
               className="items-center"
             >
-              <AccordionTrigger className="hover:no-underline">
+              <AccordionTrigger heading={false} className="hover:no-underline">
                 <span className="flex flex-1 items-center gap-4">
                   <span className="flex max-w-3xs flex-1 items-center gap-4">
                     {testimonial.logoUrl && (

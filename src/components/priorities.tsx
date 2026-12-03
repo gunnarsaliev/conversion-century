@@ -54,9 +54,11 @@ export default function Priorities({ section, className }: PrioritiesProps & { c
         {list.length > 0 && (
           <div className="lg:pt-1">
             {section.listIntro && (
-              <h3 className="text-[16px] font-bold uppercase tracking-[0.1em] text-primary-700">
+              // A lead-in to the list ("You should be able to see:"), not a
+              // section heading.
+              <p className="text-[16px] font-bold uppercase tracking-[0.1em] text-primary-700">
                 {section.listIntro}
-              </h3>
+              </p>
             )}
             <ul className="mt-3 flex max-w-[570px] flex-wrap gap-2">
               {list.map((item, i) => (

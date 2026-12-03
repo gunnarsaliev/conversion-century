@@ -46,6 +46,16 @@ export async function getHomeHero(): Promise<Hero104Props> {
             t("highlights.relationships"),
             t("highlights.international"),
           ],
-    image: cmsImage(hero?.image, hero?.imageAlt) ?? { src: hero104Data.image, alt: "" },
+    // The built-in mascot gets its own alt; an image set in the CMS uses the
+    // Hero tab's image alt, or its Media alt text.
+    image:
+      cmsImage(hero?.image, hero?.imageAlt || mediaAlt(hero?.image)) ??
+      { src: hero104Data.image, alt: t("imageAlt") },
   };
+}
+
+function mediaAlt(image: unknown) {
+  return image && typeof image === "object" && "alt" in image && typeof image.alt === "string"
+    ? image.alt
+    : undefined;
 }

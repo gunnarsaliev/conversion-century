@@ -9,8 +9,9 @@ import {
 } from '@/lib/seo/redirects'
 import {
   checkRoute,
+  isValidPage,
   SLUG_SECTIONS,
-  type KnownSlugs,
+  type KnownRoutes,
   type SlugSection,
 } from '@/lib/seo/known-routes'
 
@@ -117,8 +118,9 @@ async function seoRedirect(request: NextRequest, event: NextFetchEvent) {
 const KNOWN_SLUGS_TTL_MS = 5 * 60_000
 const KNOWN_SLUGS_RECHECK_MS = 5_000
 type SlugSets = Record<SlugSection, Set<string>>
-let knownSlugs: { sets: SlugSets; fetchedAt: number } | null = null
-let knownSlugsRequest: Promise<SlugSets | null> | null = null
+type Known = { sets: SlugSets; pages: Record<string, number> }
+let knownSlugs: (Known & { fetchedAt: number }) | null = null
+let knownSlugsRequest: Promise<Known | null> | null = null
 
 function fetchKnownSlugs(request: NextRequest) {
   knownSlugsRequest ??= fetch(new URL('/api/known-slugs', request.url), {
@@ -127,17 +129,17 @@ function fetchKnownSlugs(request: NextRequest) {
   })
     .then(async (response) => {
       if (!response.ok) throw new Error(`known-slugs: ${response.status}`)
-      const lists = (await response.json()) as KnownSlugs
+      const { slugs, pages } = (await response.json()) as KnownRoutes
       const sets = Object.fromEntries(
-        SLUG_SECTIONS.map((section) => [section, new Set(lists[section] ?? [])]),
+        SLUG_SECTIONS.map((section) => [section, new Set(slugs[section] ?? [])]),
       ) as SlugSets
-      knownSlugs = { sets, fetchedAt: Date.now() }
-      return sets
+      knownSlugs = { sets, pages: pages ?? {}, fetchedAt: Date.now() }
+      return knownSlugs
     })
     .catch(() => {
       // Keep the last list (if any); retry after KNOWN_SLUGS_RECHECK_MS.
       if (knownSlugs) knownSlugs.fetchedAt = Date.now()
-      return knownSlugs?.sets ?? null
+      return knownSlugs
     })
     .finally(() => {
       knownSlugsRequest = null
@@ -152,7 +154,7 @@ async function isKnownSlug(
   section: SlugSection,
   slug: string,
 ) {
-  let sets = knownSlugs?.sets ?? (await fetchKnownSlugs(request))
+  let sets = knownSlugs?.sets ?? (await fetchKnownSlugs(request))?.sets
   if (!sets) return null
   if (sets[section].has(slug)) {
     if (knownSlugs && Date.now() - knownSlugs.fetchedAt >= KNOWN_SLUGS_TTL_MS) {
@@ -162,10 +164,20 @@ async function isKnownSlug(
     return true
   }
   if (knownSlugs && Date.now() - knownSlugs.fetchedAt >= KNOWN_SLUGS_RECHECK_MS) {
-    sets = await fetchKnownSlugs(request)
+    sets = (await fetchKnownSlugs(request))?.sets
     if (!sets) return null
   }
   return sets[section].has(slug)
+}
+
+// Is ?page= in range for the listing at `key` ("<locale>/<internal path>")?
+// Uses the list as it is (no refetch): a listing that just gained a page
+// shows it within KNOWN_SLUGS_TTL_MS. Without a list, everything passes.
+async function isPageInRange(request: NextRequest, key: string) {
+  const values = request.nextUrl.searchParams.getAll('page')
+  if (values.length === 0) return true
+  const pages = knownSlugs?.pages ?? (await fetchKnownSlugs(request))?.pages
+  return isValidPage(values, pages?.[key])
 }
 
 // Does the (internal, post-i18n) path match a page? See lib/seo/known-routes.
@@ -249,9 +261,13 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
       })
     }
 
-    // Unknown URLs get the site's 404 page with a real 404 status, rather
-    // than [...rest] / a [slug] page's notFound() under a 200.
-    if (!(await routeExists(request, event, rest))) {
+    // Unknown URLs (and listing pages past the last) get the site's 404 page
+    // with a real 404 status, rather than [...rest] / a [slug] page's or a
+    // listing's notFound() under a 200.
+    if (
+      !(await routeExists(request, event, rest)) ||
+      !(await isPageInRange(request, [locale, ...rest].filter(Boolean).join('/')))
+    ) {
       return NextResponse.rewrite(new URL(`/${locale}/page-not-found`, request.url), {
         headers: response.headers,
       })
