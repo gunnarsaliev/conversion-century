@@ -130,7 +130,7 @@ const Testimonial17 = ({
                       <LogoImage
                         src={item.logoUrl}
                         alt={item.name}
-                        className="mb-6 h-8 w-auto dark:invert"
+                        className="mb-6 h-8 w-auto max-w-40 object-contain object-left dark:invert"
                       />
                     ) : null}
                     <p className="mb-10 text-xl font-semibold">
@@ -174,7 +174,7 @@ const Testimonial17 = ({
                   <LogoImage
                     src={items[0].logoUrl}
                     alt={items[0].name}
-                    className="mb-6 h-9 w-auto dark:invert"
+                    className="mb-6 h-9 w-auto max-w-40 object-contain object-left dark:invert"
                   />
                 ) : null}
                 <p className="mb-10 text-xl font-semibold">
@@ -208,7 +208,7 @@ const Testimonial17 = ({
                     <LogoImage
                       src={item.logoUrl}
                       alt={item.name}
-                      className="mb-6 h-10 w-auto dark:invert"
+                      className="mb-6 h-10 w-auto max-w-40 object-contain object-left dark:invert"
                     />
                   ) : null}
                   <p className="mb-10 text-xl font-semibold">{item.quote}</p>

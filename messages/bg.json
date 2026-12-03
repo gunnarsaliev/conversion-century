@@ -689,7 +689,7 @@
     "otherSolutions": "Вижте други решения"
   },
   "WhyUs": {
-    "heading": "Защо да работите с<br></br>Conversion Century?",
+    "heading": "Защо да работите с <br></br>Conversion Century?",
     "items": {
       "evolvingPriorities": {
         "title": "Приоритети, които се развиват",
@@ -932,6 +932,9 @@
     "page": "Страница {page}"
   },
   "AuthorPage": {
+    "posts": "Статии от {name}",
+    "title": "{name}, {jobTitle} | CC",
+    "titleNoJobTitle": "{name}, автор | CC",
     "description": "Прочетете статии и практични SEO съвети от {name}, {jobTitle} в Conversion Century: техническо SEO, съдържание, линк билдинг и търсене с AI.",
     "descriptionNoTitle": "Прочетете статии и практични SEO съвети от {name} в Conversion Century: техническо SEO, съдържание, линк билдинг и търсене с AI."
   },

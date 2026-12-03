@@ -689,7 +689,7 @@
     "otherSolutions": "Check other solutions"
   },
   "WhyUs": {
-    "heading": "Why Work With<br></br>Conversion Century?",
+    "heading": "Why Work With <br></br>Conversion Century?",
     "items": {
       "evolvingPriorities": {
         "title": "Priorities That Evolve",
@@ -932,6 +932,9 @@
     "page": "Page {page}"
   },
   "AuthorPage": {
+    "posts": "Articles by {name}",
+    "title": "{name}, {jobTitle} | CC",
+    "titleNoJobTitle": "{name}, Author | CC",
     "description": "Read articles and practical SEO advice from {name}, {jobTitle} at Conversion Century: technical SEO, content, link building and AI search.",
     "descriptionNoTitle": "Read articles and practical SEO advice from {name} at Conversion Century: technical SEO, content, link building and AI search."
   },

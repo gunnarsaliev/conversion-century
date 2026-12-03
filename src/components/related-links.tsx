@@ -29,9 +29,10 @@ export function RelatedLinks({ heading, items, className }: RelatedLinksProps) {
                   className="transition-transform group-hover:scale-105"
                 />
               )}
-              <h3 className="font-semibold group-hover:text-primary">
+              {/* A link label, not a section heading (see feature18.tsx). */}
+              <p className="font-semibold group-hover:text-primary">
                 {item.title}
-              </h3>
+              </p>
               {item.description && (
                 <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">
                   {item.description}

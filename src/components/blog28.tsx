@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { getImageProps } from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "cn";
 
@@ -91,6 +93,12 @@ interface Blog28Props {
   children?: React.ReactNode;
 }
 
+// The 24px avatar through the image optimizer, not the full-size upload.
+const avatarProps = (src: string) => {
+  const { props } = getImageProps({ src, alt: "", width: 24, height: 24 });
+  return { src: props.src, srcSet: props.srcSet };
+};
+
 // Plain labels: the whole card is already a link.
 const CardMeta = ({ post }: { post: Post }) => (
   <>
@@ -107,7 +115,7 @@ const CardMeta = ({ post }: { post: Post }) => (
       <div className="mb-2.5 flex items-center gap-2 text-sm text-muted-foreground">
         {/* Decorative: the name is right next to it. */}
         <Avatar className="size-6" aria-hidden="true">
-          {post.authorAvatar && <AvatarImage src={post.authorAvatar} alt="" />}
+          {post.authorAvatar && <AvatarImage {...avatarProps(post.authorAvatar)} alt="" />}
           <AvatarFallback className="text-[10px]">
             {post.author.slice(0, 1).toUpperCase()}
           </AvatarFallback>
@@ -121,8 +129,18 @@ const CardMeta = ({ post }: { post: Post }) => (
 // The publish date as a calendar page hanging from the image's top edge,
 // with a notched ribbon end. In Sofia time, where posts are published, so
 // the server and browser renders agree. Screen readers get the full date.
+// The current year, known only in the browser: reading the clock while the
+// page is prerendered would make Next render the whole listing client-side.
+// The server (and hydration) render gets null; the browser fills it in.
+const noSubscribe = () => () => {};
+const useCurrentYear = (format: (date: Date) => string | undefined) =>
+  useSyncExternalStore(noSubscribe, () => format(new Date()) ?? null, () => null);
+
 const DateRibbon = ({ post, large }: { post: Post; large?: boolean }) => {
   const locale = useLocale();
+  const yearOf = (date: Date) =>
+    new Intl.DateTimeFormat(locale, { timeZone: "Europe/Sofia", year: "numeric" }).format(date);
+  const currentYear = useCurrentYear(yearOf);
   if (!post.publishedAt) return null;
   const partsOf = (date: Date) =>
     Object.fromEntries(
@@ -136,8 +154,9 @@ const DateRibbon = ({ post, large }: { post: Post; large?: boolean }) => {
         .map((part) => [part.type, part.value]),
     );
   const parts = partsOf(new Date(post.publishedAt));
-  // The year only for posts from an earlier year.
-  const showYear = parts.year !== partsOf(new Date()).year;
+  // The year only for posts from an earlier year (once the browser knows
+  // the current one).
+  const showYear = currentYear !== null && parts.year !== currentYear;
 
   return (
     <time
@@ -167,9 +186,7 @@ const DateRibbon = ({ post, large }: { post: Post; large?: boolean }) => {
         >
           {parts.day}
         </span>
-        {/* Around New Year a cached page and the browser can disagree. */}
         <span
-          suppressHydrationWarning
           className={cn(
             "mt-0.5 text-[9px] leading-none opacity-80",
             !showYear && "hidden",

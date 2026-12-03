@@ -50,11 +50,13 @@ const Feature18 = ({
                 className="flex flex-col gap-10 rounded-lg border bg-background p-8"
               >
                 <div>
-                  {/* Icons hidden for now — restore this line and the h3's mt-6 to bring them back. */}
+                  {/* Icons hidden for now — restore this line and the title's mt-6 to bring them back. */}
                   {/* {feature.icon} */}
-                  <h3 className="mb-2 font-medium tracking-tight">
+                  {/* Card titles are labels, not sections: a <p>, so the page
+                      isn't mostly headings (flagged as over-optimization). */}
+                  <p className="mb-2 font-medium tracking-tight">
                     {feature.title}
-                  </h3>
+                  </p>
                   {feature.description && (
                     <p className="text-sm whitespace-pre-line text-muted-foreground">
                       {feature.description}

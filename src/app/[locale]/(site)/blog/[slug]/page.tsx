@@ -15,8 +15,7 @@ import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical
 import { authorPath, localizedUrl, toLocale } from "@/lib/seo/site";
 import { findByLocalizedSlug, translated } from "@/utilities/findByLocalizedSlug";
 import { BLOG_CATEGORIES, blogCategoryPath, isBlogCategory } from "@/lib/blog-categories";
-import { getPage, type PageSearchParams } from "@/lib/pagination";
-import { SuspendedBlogListing, blogListingMetadata, getBlogCategories } from "../blog-listing";
+import { BlogListing, blogListingMetadata, getBlogCategories } from "../blog-listing";
 import { Blog12, type Blog12Post } from "@/components/blog12";
 import { getLatestBlogPosts } from "@/lib/latest-blog-posts";
 import type { Media } from "../../../../../../payload-types";
@@ -86,7 +85,6 @@ async function getRelatedPosts(
 
 type BlogPostPageProps = {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: PageSearchParams;
 };
 
 // Shared by generateMetadata and the page; findByLocalizedSlug is cached.
@@ -139,12 +137,12 @@ async function getPostSlugs(locale: string) {
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: BlogPostPageProps): Promise<Metadata> {
   const { locale, slug } = await params;
   // /blog/<category> is the blog listing filtered to that category.
+  // Page 1; ?page=N is blog/paged/[category]/[page].
   if (isBlogCategory(slug)) {
-    return blogListingMetadata(await getPage(searchParams), slug);
+    return blogListingMetadata(1, slug);
   }
   const post = await getPost(slug, locale);
 
@@ -165,12 +163,11 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({
   params,
-  searchParams,
 }: BlogPostPageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   if (isBlogCategory(slug)) {
-    return <SuspendedBlogListing locale={locale} searchParams={searchParams} category={slug} />;
+    return <BlogListing locale={locale} page={1} category={slug} />;
   }
   const post = await getPost(slug, locale);
 

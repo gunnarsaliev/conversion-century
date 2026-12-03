@@ -10,6 +10,8 @@
 // names (/bg/uslugi/x → services/x), without the locale.
 //
 // KEEP IN SYNC with src/app/[locale]: a top-level folder missing here 404s.
+
+import { isBlogCategory } from '@/lib/blog-categories'
 // When unsure, add it to PASS_THROUGH, which leaves the page to decide.
 
 // Sections whose detail pages are CMS docs: the slug must be in the list from
@@ -33,7 +35,7 @@ export type KnownSlugs = Record<SlugSection, string[]>
 export type KnownRoutes = { slugs: KnownSlugs; pages: Record<string, number> }
 
 // Is `?page=` valid for a listing with `pageCount` pages (undefined: not a
-// counted listing, which is left to the page)? Mirrors getPage in
+// counted listing, which is left to the page)? Same rule as pageParam in
 // src/lib/pagination.ts: absent is page 1, otherwise one positive integer.
 export function isValidPage(values: string[], pageCount: number | undefined) {
   if (pageCount === undefined || values.length === 0) return true
@@ -95,6 +97,8 @@ export function checkRoute(segments: string[]): RouteCheck {
   const [first, second, ...more] = parts
 
   if (first === undefined) return { kind: 'ok' } // home page
+  // The internal routes pagedPath rewrites to; public URLs use ?page=.
+  if (parts.includes(PAGED)) return { kind: 'missing' }
   if (PASS_THROUGH.has(first)) return { kind: 'ok' }
   if (LEAF_PAGES.has(first)) return parts.length === 1 ? { kind: 'ok' } : { kind: 'missing' }
 
@@ -113,4 +117,26 @@ export function checkRoute(segments: string[]): RouteCheck {
   }
 
   return { kind: 'missing' }
+}
+
+const PAGED = 'paged'
+
+// The internal route that serves `?page=<page>` (page >= 2) of the listing at
+// `segments` (as checkRoute takes them), or null when it isn't a paginated
+// listing. The folders live under src/app/[locale]/(site): blog/paged,
+// events-and-media/paged, authors/paged. See src/lib/pagination.ts.
+export function pagedPath(segments: string[], page: number): string | null {
+  const [first, second, ...more] = segments.filter(Boolean)
+  if (more.length > 0) return null
+  if (first === 'blog') {
+    if (second === undefined) return `blog/${PAGED}/all/${page}`
+    return isBlogCategory(second) ? `blog/${PAGED}/${second}/${page}` : null
+  }
+  if (first === 'events-and-media' && second === undefined) {
+    return `events-and-media/${PAGED}/${page}`
+  }
+  if (first === 'authors' && second !== undefined) {
+    return `authors/${PAGED}/${second}/${page}`
+  }
+  return null
 }

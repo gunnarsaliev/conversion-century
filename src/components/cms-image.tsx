@@ -45,6 +45,8 @@ export function CmsImage({
           fill
           sizes={sizes}
           preload={preload}
+          // A preloaded image is the LCP image: fetch it before other images.
+          fetchPriority={preload ? "high" : props.fetchPriority}
           // Already in the browser cache: onLoad may have fired before
           // hydration, so check `complete` on mount.
           ref={(img) => {

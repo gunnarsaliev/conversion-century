@@ -10,6 +10,7 @@ import {
 import {
   checkRoute,
   isValidPage,
+  pagedPath,
   SLUG_SECTIONS,
   type KnownRoutes,
   type SlugSection,
@@ -271,6 +272,21 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
       return NextResponse.rewrite(new URL(`/${locale}/page-not-found`, request.url), {
         headers: response.headers,
       })
+    }
+
+    // ?page=N (N >= 2) of a listing is served by its internal paged route, so
+    // the page reads the number from a param and can be prerendered (see
+    // src/lib/pagination.ts). The public URL keeps ?page=.
+    const page = request.nextUrl.searchParams.get('page')
+    if (page && /^[1-9]\d*$/.test(page) && page !== '1') {
+      const target = pagedPath(rest, Number(page))
+      if (target) {
+        const url = new URL(`/${locale}/${target}`, request.url)
+        request.nextUrl.searchParams.forEach((value, key) => {
+          if (key !== 'page') url.searchParams.append(key, value)
+        })
+        return NextResponse.rewrite(url, { headers: response.headers })
+      }
     }
   }
 

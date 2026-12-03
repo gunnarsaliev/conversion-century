@@ -32,9 +32,10 @@ export function WhyUs({ items }: WhyUsProps = {}) {
         <div className="grid grid-cols-1 gap-x-12 gap-y-12 md:grid-cols-3 md:gap-y-10 lg:gap-x-20">
           {cards.map((feature) => (
             <article key={feature.title}>
-              <h3 className="mb-3 text-lg font-bold leading-snug tracking-[-0.015em] md:text-xl">
+              {/* A label, not a section heading (see feature18.tsx). */}
+              <p className="mb-3 text-lg font-bold leading-snug tracking-[-0.015em] md:text-xl">
                 {feature.title}
-              </h3>
+              </p>
               <p className="max-w-sm text-[15px] leading-relaxed text-[#59615d] dark:text-muted-foreground md:text-base">
                 {feature.description}
               </p>
