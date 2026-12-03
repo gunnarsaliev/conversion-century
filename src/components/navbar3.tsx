@@ -464,11 +464,18 @@ const Navbar3 = ({
             </NavigationMenuList>
 
             <div className="hidden items-center lg:flex">
-              <Link href="/book-a-consultation" data-cta="book_a_consultation" data-cta-location="navbar">
-                <Button variant="default" size="lg" className="px-6 py-6 cursor-pointer bg-warning hover:bg-warning/85">
-                  {t("cta")}
-                </Button>
-              </Link>
+              {/* One <a> styled as a button: a <button> inside an <a> is invalid HTML. */}
+              <Button
+                variant="default"
+                size="lg"
+                className="px-6 py-6 cursor-pointer bg-warning hover:bg-warning/85"
+                data-cta="book_a_consultation"
+                data-cta-location="navbar"
+                render={<Link href="/book-a-consultation" />}
+                nativeButton={false}
+              >
+                {t("cta")}
+              </Button>
             </div>
 
             <div className="flex items-center gap-4 lg:hidden">
@@ -548,11 +555,16 @@ const Navbar3 = ({
                               ))}
                             </div>
                             <div className="mx-8 mt-auto flex flex-col gap-4 py-12">
-                              <Link href="/book-a-consultation" data-cta="book_a_consultation" data-cta-location="navbar_mobile">
-                                <Button className="relative w-full" size="lg">
-                                  {t("cta")}
-                                </Button>
-                              </Link>
+                              <Button
+                                className="relative w-full"
+                                size="lg"
+                                data-cta="book_a_consultation"
+                                data-cta-location="navbar_mobile"
+                                render={<Link href="/book-a-consultation" />}
+                                nativeButton={false}
+                              >
+                                {t("cta")}
+                              </Button>
                             </div>
                           </>
                         )}
