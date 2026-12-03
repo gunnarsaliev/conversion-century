@@ -18,6 +18,24 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).r
 
 export const SITE_NAME = "Conversion Century";
 
+// An image URL as structured data and Open Graph need it: absolute, and
+// percent-encoded. Media file names can hold spaces, brackets or curly quotes
+// ("magi (1).jpeg"), which Google's validator rejects as invalid URLs (DAT-001).
+// Relative paths resolve against SITE_URL. Empty or unparsable → undefined,
+// so the optional property is left out.
+export function absoluteUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    const href = new URL(url, `${SITE_URL}/`);
+    if (href.protocol !== "https:" && href.protocol !== "http:") return undefined;
+    // URL leaves ( ) ' unencoded in paths; encode them too for strict validators.
+    href.pathname = href.pathname.replace(/[()']/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+    return href.href;
+  } catch {
+    return undefined;
+  }
+}
+
 // Company details as published in the legal pages (src/components/legal),
 // the footer and the consultation page (`Contact.officeAddress` in the messages).
 export const ORGANIZATION = {

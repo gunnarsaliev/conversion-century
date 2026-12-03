@@ -25,13 +25,29 @@ export function paginatedMetadata(
   if (page <= 1) return metadata;
   const canonical = metadata.alternates?.canonical;
   const url = typeof canonical === "string" ? `${canonical}?page=${page}` : undefined;
+  const title =
+    typeof metadata.title === "string" ? `${metadata.title} – ${pageLabel}` : metadata.title;
+  // The page number goes in the description too, so page N doesn't repeat
+  // page 1's description (flagged as duplicate meta descriptions).
+  const description =
+    typeof metadata.description === "string"
+      ? `${pageLabel}: ${metadata.description}`
+      : metadata.description;
   return {
     ...metadata,
-    title:
-      typeof metadata.title === "string"
-        ? `${metadata.title} – ${pageLabel}`
-        : metadata.title,
+    title,
+    description,
     alternates: { canonical: url },
-    openGraph: { ...metadata.openGraph, ...(url && { url }) },
+    openGraph: {
+      ...metadata.openGraph,
+      ...(typeof title === "string" && { title }),
+      ...(description && { description }),
+      ...(url && { url }),
+    },
+    twitter: {
+      ...metadata.twitter,
+      ...(typeof title === "string" && { title }),
+      ...(description && { description }),
+    },
   };
 }

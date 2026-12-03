@@ -118,6 +118,22 @@ async function getAuthorPosts(authorId: number, locale: string, page: number) {
 const publicName = (author: User) =>
   [author.firstName, author.lastName].filter(Boolean).join(" ");
 
+// Fallback when the author has no meta description or bio: a sentence with
+// their name and role (the job title alone was 2–3 words).
+async function authorDescription(author: User, locale: string) {
+  const t = await getTranslations({ locale, namespace: "AuthorPage" });
+  const name = publicName(author);
+  const title = author.jobTitle?.trim();
+  if (!title) return t("descriptionNoTitle", { name });
+  // Mid-sentence in Bulgarian: "…, старши SEO специалист в …". Only when the
+  // second letter is lowercase, so acronyms (SEO, PPC) keep their case.
+  const jobTitle =
+    locale === "bg" && /^\p{Lu}\p{Ll}/u.test(title)
+      ? title[0].toLocaleLowerCase("bg") + title.slice(1)
+      : title;
+  return t("description", { name, jobTitle });
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -133,7 +149,8 @@ export async function generateMetadata({
   return paginatedMetadata(
     buildMetadata({
       title: publicName(author),
-      description: author.meta?.description || truncate(author.about) || author.jobTitle,
+      description:
+        author.meta?.description || truncate(author.about) || (await authorDescription(author, locale)),
       path: authorPath(author),
       locale,
       image: mediaImage(author.profileImage),

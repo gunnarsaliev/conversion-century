@@ -26,6 +26,31 @@ function withExternalRel<T extends { type: string }>(
   };
 }
 
+// Lexical text format bit for bold (renders as <strong>).
+const IS_BOLD = 1;
+
+type LexicalNode = { type?: string; format?: unknown; children?: LexicalNode[] };
+
+// Headings are styled bold already; editors often bold them too, which renders
+// <h2><strong>…</strong></h2>. Clears the bold bit on text inside headings
+// so the heading holds plain text (the CMS content is left as is).
+function unboldHeadings<T>(data: T): T {
+  const walk = (node: LexicalNode, inHeading: boolean): LexicalNode => {
+    const heading = inHeading || node.type === "heading";
+    const format =
+      heading && node.type === "text" && typeof node.format === "number"
+        ? node.format & ~IS_BOLD
+        : node.format;
+    return {
+      ...node,
+      format,
+      ...(node.children && { children: node.children.map((child) => walk(child, heading)) }),
+    };
+  };
+  const root = (data as { root?: LexicalNode } | null)?.root;
+  return root ? ({ ...data, root: walk(root, false) } as T) : data;
+}
+
 type RichTextProps = Omit<ComponentProps<typeof PayloadRichText>, "converters"> & {
   converters?: JSXConvertersFunction<DefaultNodeTypes>;
 };
@@ -34,7 +59,7 @@ type RichTextProps = Omit<ComponentProps<typeof PayloadRichText>, "converters"> 
  * Payload's RichText with external links marked nofollow. Use this instead
  * of importing RichText from @payloadcms/richtext-lexical/react directly.
  */
-const RichText = ({ converters, ...props }: RichTextProps) => {
+const RichText = ({ converters, data, ...props }: RichTextProps) => {
   const withRel: JSXConvertersFunction<DefaultNodeTypes> = (args) => {
     const base = converters ? converters(args) : args.defaultConverters;
     return {
@@ -44,7 +69,7 @@ const RichText = ({ converters, ...props }: RichTextProps) => {
     };
   };
 
-  return <PayloadRichText converters={withRel} {...props} />;
+  return <PayloadRichText converters={withRel} data={unboldHeadings(data)} {...props} />;
 };
 
 export { RichText };

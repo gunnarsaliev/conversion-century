@@ -56,10 +56,13 @@ export async function blogListingMetadata(
   let metadata = await staticPageMetadata("blog");
   if (category) {
     const tCategories = await getTranslations("BlogCategories");
+    const tDescriptions = await getTranslations("BlogCategoryDescriptions");
     const label = tCategories(category);
     metadata = buildMetadata({
       title: typeof metadata.title === "string" ? `${label} – ${metadata.title}` : label,
-      description: metadata.description ?? undefined,
+      // The category's own description, not the blog's (which every
+      // category page would otherwise repeat).
+      description: tDescriptions(category),
       path: blogCategoryPath(category),
       locale: await getSeoLocale(),
     });

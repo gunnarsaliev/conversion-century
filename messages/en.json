@@ -930,6 +930,10 @@
     "next": "Next",
     "page": "Page {page}"
   },
+  "AuthorPage": {
+    "description": "Read articles and practical SEO advice from {name}, {jobTitle} at Conversion Century: technical SEO, content, link building and AI search.",
+    "descriptionNoTitle": "Read articles and practical SEO advice from {name} at Conversion Century: technical SEO, content, link building and AI search."
+  },
   "BlogCategories": {
     "web-development": "Web development",
     "seo-performance": "SEO performance",

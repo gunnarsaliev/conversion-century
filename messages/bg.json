@@ -930,6 +930,10 @@
     "next": "Следваща",
     "page": "Страница {page}"
   },
+  "AuthorPage": {
+    "description": "Прочетете статии и практични SEO съвети от {name}, {jobTitle} в Conversion Century: техническо SEO, съдържание, линк билдинг и търсене с AI.",
+    "descriptionNoTitle": "Прочетете статии и практични SEO съвети от {name} в Conversion Century: техническо SEO, съдържание, линк билдинг и търсене с AI."
+  },
   "BlogCategories": {
     "web-development": "Уеб разработка",
     "seo-performance": "SEO резултати",

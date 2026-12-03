@@ -5,6 +5,7 @@ import {
   OG_LOCALES,
   SITE_NAME,
   SITE_URL,
+  absoluteUrl,
   alternateLanguages,
   localesOf,
   localizedUrl,
@@ -41,10 +42,11 @@ export function buildMetadata({
   const otherLocale: Locale = locale === "bg" ? "en" : "bg";
   // Always set explicitly: page-level openGraph replaces the parent's, so
   // fall back to the generated default image (src/app/og-default.png).
-  const images = image?.url
+  const imageUrl = image ? absoluteUrl(image.url) : undefined;
+  const images = image && imageUrl
     ? [
         {
-          url: image.url,
+          url: imageUrl,
           alt: image.alt ?? title,
           width: image.width ?? undefined,
           height: image.height ?? undefined,
