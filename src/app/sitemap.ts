@@ -5,7 +5,7 @@ import config from '@payload-config'
 
 import { openJobListings } from '@/lib/cms/jobs'
 import { blogCategoryPath, isBlogCategory, type BlogCategory } from '@/lib/blog-categories'
-import { STATIC_PAGES, docPathFromSlugs } from '@/lib/seo/pages'
+import { STATIC_PAGES, docPathFromSlugs, type StaticPageKey } from '@/lib/seo/pages'
 import {
   alternateLanguages,
   authorPath,
@@ -58,6 +58,72 @@ const DETAIL_COLLECTIONS: Array<{
   { collection: 'job-listings', basePath: '/careers', where: openJobListings },
 ]
 
+// <lastmod> for the static pages. Pages built from CMS content take the
+// newest save in the collections they show (the listing pages, the home and
+// about page docs). Pages whose text is in the code take the date it last
+// changed: UPDATE THESE DATES when editing src/components/legal/* or the
+// booking page.
+type StaticSource = 'about-page' | 'home-page' | 'clients' | 'testimonials' | 'users'
+type DatedCollection = (typeof DETAIL_COLLECTIONS)[number]['collection'] | StaticSource
+const STATIC_LASTMOD: Record<StaticPageKey, DatedCollection[] | string> = {
+  home: ['home-page', 'blog', 'case-studies', 'industries', 'clients'],
+  about: ['about-page', 'users'],
+  services: ['services'],
+  solutions: ['solutions'],
+  industries: ['industries'],
+  caseStudies: ['case-studies'],
+  blog: ['blog'],
+  faqs: ['faqs'],
+  clients: ['clients'],
+  reviews: ['testimonials'],
+  openPositions: ['job-listings'],
+  eventsAndMedia: ['events'],
+  bookAConsultation: '2026-11-05',
+  termsAndConditions: '2026-12-01',
+  privacyPolicy: '2026-11-25',
+  cookiePolicy: '2026-11-25',
+}
+
+// The newest updatedAt in each collection (published docs only, where the
+// collection has drafts), or none if the lookup fails.
+async function newestUpdates(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+): Promise<Partial<Record<DatedCollection, string>>> {
+  const filters: Partial<Record<DatedCollection, Where | (() => Where)>> =
+    Object.fromEntries(DETAIL_COLLECTIONS.map(({ collection, where }) => [collection, where]))
+  const collections = [
+    ...new Set(Object.values(STATIC_LASTMOD).filter((v) => typeof v !== 'string').flat()),
+  ]
+  const dates = await Promise.all(
+    collections.map(async (collection) => {
+      const where = filters[collection]
+      const [doc] = await safely(`lastmod ${collection}`, async () => {
+        const { docs } = await payload.find({
+          collection,
+          depth: 0,
+          limit: 1,
+          sort: '-updatedAt',
+          where: typeof where === 'function' ? where() : where,
+          select: { updatedAt: true },
+        })
+        return docs
+      })
+      return [collection, doc?.updatedAt] as const
+    }),
+  )
+  return Object.fromEntries(dates.filter(([, date]) => date))
+}
+
+function staticLastModified(
+  key: StaticPageKey,
+  newest: Partial<Record<DatedCollection, string>>,
+) {
+  const source = STATIC_LASTMOD[key]
+  if (typeof source === 'string') return source
+  const dates = source.flatMap((collection) => newest[collection] ?? [])
+  return dates.length ? dates.reduce((a, b) => (a > b ? a : b)) : undefined
+}
+
 // One <url> per existing language version, each listing all alternates
 // (hreflang).
 function entries(
@@ -82,11 +148,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'sitemap',
     ...DETAIL_COLLECTIONS.map(({ collection }) => collection),
     'users',
+    'home-page',
+    'about-page',
+    'clients',
+    'testimonials',
   )
   const payload = await getPayload({ config })
 
-  const staticEntries = Object.values(STATIC_PAGES).flatMap((path) =>
-    entries(path),
+  const newest = await newestUpdates(payload)
+  const staticEntries = (Object.entries(STATIC_PAGES) as [StaticPageKey, string][]).flatMap(
+    ([key, path]) => entries(path, staticLastModified(key, newest)),
   )
 
   const detailEntries = await Promise.all(

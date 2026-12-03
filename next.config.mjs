@@ -21,7 +21,7 @@ const nextConfig = {
   // and SEO audit crawlers, which then flag the canonical as outside <head>.
   // These bots skip the static shell and render the page per request.
   htmlLimitedBots:
-    /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|Googlebot|Screaming Frog|Sitebulb|AhrefsBot|AhrefsSiteAudit|SemrushBot|SiteAuditBot|rogerbot|DeepCrawl|Lumar|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot|Claude-User|Claude-SearchBot|validator\.w3\.org|W3C_Validator|Validator\.nu/i,
+    /[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|Googlebot|Screaming Frog|Sitebulb|AhrefsBot|AhrefsSiteAudit|SemrushBot|SiteAuditBot|rogerbot|DeepCrawl|Lumar|Labrika|OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|ClaudeBot|Claude-User|Claude-SearchBot|validator\.w3\.org|W3C_Validator|Validator\.nu/i,
   pageExtensions: ['js', 'jsx', 'md', 'ts', 'tsx'],
   // Loaded from node_modules at runtime instead of being bundled; renders the
   // offer PDF in special-offer/pdf.
