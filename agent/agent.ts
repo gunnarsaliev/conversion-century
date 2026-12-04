@@ -1,14 +1,20 @@
-import { defineAgent } from "eve";
+import { defineAgent, defineDynamic } from "eve";
+
+import { DEFAULT_AGENT_MODEL, isAgentModel } from "./lib/models";
 
 // Dashboard AI search: answers questions about the Payload database through
 // the read-only MCP connection in connections/payload.ts. No sandbox, shell
 // or file tools. Its one write is tools/create_offer.ts, which the user
 // approves in the chat before the app saves the offer.
 export default defineAgent({
-  // Strongest tool-use model the AI Gateway free tier allows (Anthropic
-  // models are plan-restricted there). With paid credits, consider
-  // "anthropic/claude-sonnet-5.5".
-  model: "openai/gpt-5.2",
+  // The model picked in the dashboard composer, per turn: the channel
+  // (channels/eve.ts) copies the client's allowlisted choice onto the turn's
+  // auth attributes. Anything else gets the default (GPT-5.2, the strongest
+  // tool-use model on the AI Gateway free tier). List: lib/models.ts.
+  model: defineDynamic((ctx) => {
+    const picked = ctx.session.auth.current?.attributes.model;
+    return isAgentModel(picked) ? picked : DEFAULT_AGENT_MODEL;
+  }),
   reasoning: "low",
   defaultTools: false,
   limits: {

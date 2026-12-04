@@ -1,6 +1,7 @@
 import type {
   CollectionAfterChangeHook,
   CollectionBeforeChangeHook,
+  CollectionBeforeDeleteHook,
   CollectionConfig,
 } from 'payload'
 
@@ -71,7 +72,9 @@ const createNextOccurrence: CollectionAfterChangeHook = async ({
       description: doc.description,
       client: relId(doc.client)!,
       priority: doc.priority,
-      assignee: relId(doc.assignee)!,
+      // Same checklist, all unchecked.
+      subtasks: (doc.subtasks ?? []).map((item: { title: string }) => ({ title: item.title, done: false })),
+      assignees: (doc.assignees ?? []).map((user: unknown) => relId(user as number | { id: number })!),
       status: 'todo',
       dueDate: nextDue.toISOString(),
       recurrence: {
@@ -86,11 +89,22 @@ const createNextOccurrence: CollectionAfterChangeHook = async ({
   return doc
 }
 
+// A task's comments go with it (task-comments.task is required, so the
+// database would otherwise refuse to delete a task that has comments).
+const deleteComments: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'task-comments',
+    where: { task: { equals: id } },
+    overrideAccess: true,
+    req,
+  })
+}
+
 export const Tasks: CollectionConfig = {
   slug: 'tasks',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'client', 'status', 'priority', 'dueDate', 'assignee'],
+    defaultColumns: ['name', 'client', 'status', 'priority', 'dueDate', 'assignees'],
   },
   access: {
     // Team work: any signed-in team member may read and manage tasks.
@@ -102,6 +116,7 @@ export const Tasks: CollectionConfig = {
   hooks: {
     beforeChange: [stampCompletedAt],
     afterChange: [createNextOccurrence],
+    beforeDelete: [deleteComments],
   },
   fields: [
     { name: 'name', type: 'text', required: true },
@@ -145,11 +160,28 @@ export const Tasks: CollectionConfig = {
           admin: { date: { pickerAppearance: 'dayOnly' } },
         },
         {
-          name: 'assignee',
+          // One or more team members.
+          name: 'assignees',
           type: 'relationship',
           relationTo: 'users',
+          hasMany: true,
           required: true,
-          index: true,
+          minRows: 1,
+        },
+      ],
+    },
+    {
+      // A checklist inside the task.
+      name: 'subtasks',
+      type: 'array',
+      labels: { singular: 'Subtask', plural: 'Subtasks' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'title', type: 'text', required: true },
+            { name: 'done', type: 'checkbox', defaultValue: false },
+          ],
         },
       ],
     },

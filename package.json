@@ -20,7 +20,12 @@
     "proofreading:parse": "node scripts/proofreading/parse-csv.ts",
     "proofreading:apply": "node scripts/payload-esm.mjs run scripts/proofreading/apply-edits.ts"
   },
-  "browserslist": ["chrome 111", "edge 111", "firefox 111", "safari 16.4"],
+  "browserslist": [
+    "chrome 111",
+    "edge 111",
+    "firefox 111",
+    "safari 16.4"
+  ],
   "engines": {
     "node": ">=24"
   },

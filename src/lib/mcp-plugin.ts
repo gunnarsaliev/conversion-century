@@ -15,7 +15,9 @@ import { adminOnly, isAdmin } from './roles'
 //   content collections (WEBSITE_CONTENT below), e.g. to apply proofreading
 //   to one locale. Updates run the collections' hooks, so cached pages
 //   refresh.
-// No collection registers create or delete tools. Queries run with
+// Only `tasks` registers a create tool (TASK_CREATE below); nothing registers
+// delete. The dashboard agent can't use it (agent/connections/payload.ts
+// allows only find* tools), and a key needs `tasks → create` ticked. Queries run with
 // overrideAccess: false, so the key user's own access rules still apply.
 //
 // Not exposed: documents, notifications, job-applicants (applicant PII) and
@@ -31,6 +33,9 @@ const collections: Record<string, string> = {
   // Offers & services
   offers: 'Commercial offers sent to clients/leads (status: draft, sent, accepted, declined).',
   services: 'Services and prices (the pricelist).',
+  // Project management
+  tasks:
+    'Internal tasks per client: name, description, client, priority (urgent/high/medium/low), status (backlog/todo/in-progress/review/done), due date, assignees (users), subtasks, and an optional recurrence (weekly/monthly/quarterly/yearly) that must be tied to an accepted offer.',
   // Team
   users: 'Team members: names, job titles, roles, status, birthdays and work anniversaries.',
   // Website content
@@ -48,6 +53,9 @@ const collections: Record<string, string> = {
   faqs: 'FAQ categories and their questions on the public website.',
   media: 'Uploaded images: alt text and caption (localized).',
 }
+
+// Collections whose documents can be created over MCP (find + create).
+const TASK_CREATE = new Set(['tasks'])
 
 // Collections whose public copy can be edited over MCP (find + update).
 const WEBSITE_CONTENT = new Set([
@@ -70,7 +78,10 @@ export const payloadMcpPlugin = mcpPlugin({
   collections: Object.fromEntries(
     Object.entries(collections).map(([slug, description]) => [
       slug as CollectionSlug,
-      { description, enabled: { find: true, update: WEBSITE_CONTENT.has(slug) } },
+      {
+        description,
+        enabled: { find: true, update: WEBSITE_CONTENT.has(slug), create: TASK_CREATE.has(slug) },
+      },
     ]),
   ),
   mcp: {

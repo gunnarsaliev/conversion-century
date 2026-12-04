@@ -9,7 +9,6 @@ import {
   type TaskStatus,
 } from "@/lib/task-options";
 import type { TaskListItem } from "@/lib/tasks";
-import { emptyTaskFormValues } from "@/lib/task-form-schema";
 
 // ---------------------------------------------------------------------------
 // Project management core — shared by the issue spreadsheet and sheet
@@ -67,14 +66,17 @@ export const PRIORITY_CLASS_NAMES: Record<IssuePriority, string> = {
   low: "text-muted-foreground",
 };
 
+// Completion checkbox ring colour by priority (task dialog, important list).
+export const PRIORITY_RING: Record<IssuePriority, string> = {
+  urgent: "border-red-500",
+  high: "border-orange-500",
+  medium: "border-amber-500",
+  low: "border-zinc-400",
+};
+
 export const PRIORITY_WEIGHT: Record<IssuePriority, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
 
-// Form values for creating an issue, with optional prefills.
-export function buildCreateIssueValues(defaults: Partial<TaskFormValues> = {}): TaskFormValues {
-  return { ...emptyTaskFormValues, ...defaults };
-}
-
-// Form values for editing an existing issue.
+// Form values for an issue (the create dialog validates its draft with them).
 export function toIssueFormValues(issue: ProjectIssue): TaskFormValues {
   return {
     name: issue.name,
@@ -82,11 +84,12 @@ export function toIssueFormValues(issue: ProjectIssue): TaskFormValues {
     clientId: issue.client?.id ?? 0,
     priority: issue.priority,
     dueDate: issue.dueDate,
-    assigneeId: issue.assignee?.id ?? 0,
+    assigneeIds: issue.assignees.map((person) => person.id),
     status: issue.status,
     frequency: issue.recurrence?.frequency ?? "none",
     offerId: issue.recurrence?.offer?.id ?? null,
     repeatUntil: issue.recurrence?.repeatUntil ?? "",
+    subtasks: issue.subtasks.map(({ title, done }) => ({ title, done })),
   };
 }
 

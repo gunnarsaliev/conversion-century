@@ -13,6 +13,7 @@ const FIND_TOOLS = [
   "findOffers",
   "findServices",
   "findUsers",
+  "findTasks",
   "findBlog",
   "findCaseStudies",
   "findSolutions",
@@ -27,7 +28,7 @@ const FIND_TOOLS = [
 export default defineMcpClientConnection({
   url: `${appUrl()}/api/mcp`,
   description:
-    "Conversion Century's CMS database (read-only): clients, leads and consultations, contacts, offers, services/pricelist, team members, website content and SEO data.",
+    "Conversion Century's CMS database (read-only): clients, leads and consultations, contacts, offers, services/pricelist, team members, internal tasks, website content and SEO data.",
   // A static app key in its own header (read by `overrideAuth` in
   // src/lib/mcp-plugin.ts). Not `Authorization`: eve manages that header on
   // MCP connections, and a Bearer key there arrived altered.

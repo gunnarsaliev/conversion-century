@@ -28,6 +28,7 @@ import { Events } from './src/collections/Events'
 import { Testimonials } from './src/collections/Testimonials'
 import { Offers } from './src/collections/Offers'
 import { Tasks } from './src/collections/Tasks'
+import { TaskComments } from './src/collections/TaskComments'
 import { Notifications } from './src/collections/Notifications'
 import { PageMeta } from './src/collections/PageMeta'
 import { Redirects } from './src/collections/Redirects'
@@ -122,6 +123,7 @@ export default buildConfig({
     withCmsRevalidation(Testimonials),
     Offers,
     Tasks,
+    TaskComments,
     Notifications,
     withCmsRevalidation(PageMeta),
     Redirects,

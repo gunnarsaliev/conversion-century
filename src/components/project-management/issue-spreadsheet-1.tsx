@@ -36,12 +36,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import type { TaskFormValues } from "@/lib/task-form-schema";
 import { isTaskStatus } from "@/lib/task-options";
 import type { TaskFormOptions } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 
-import { CreateIssueSheet } from "./create-issue-sheet";
+import { AssigneeAvatars } from "./assignee-avatars";
+import { TaskDialog } from "./task-dialog";
+import type { CommentPerson } from "@/lib/task-comments";
 import {
   DEFAULT_VISIBLE_STATUSES,
   ISSUE_PRIORITY_OPTIONS,
@@ -54,7 +55,6 @@ import {
   PROJECT_ICON,
   type ProjectIssue,
   STATUS_STYLES,
-  toIssueFormValues,
 } from "./issue-core";
 
 // ---------------------------------------------------------------------------
@@ -62,11 +62,11 @@ import {
 // ---------------------------------------------------------------------------
 //
 // Filterable, sortable table of every task. Status changes inline from the
-// badge; a row click opens the edit sheet. Completing a recurring task
+// badge; a row click opens the task details dialog (view, edit, comment). Completing a recurring task
 // creates its next occurrence on the server (Tasks collection hook), which
 // router.refresh() then shows.
 
-const COLUMN_CONFIG = [
+export const COLUMN_CONFIG = [
   { key: "group", width: "min-w-48" },
   { key: "status", width: "min-w-40" },
   { key: "priority", width: "min-w-32" },
@@ -78,7 +78,7 @@ const COLUMN_CONFIG = [
 type SpreadsheetSortKey = "manual" | "name" | "priority" | "due-date";
 type AssigneeFilter = "all" | "me" | `user:${number}`;
 
-const toolbarButtonClassName = "h-9 w-full justify-center rounded-lg sm:w-auto";
+export const toolbarButtonClassName = "h-9 w-full justify-center rounded-lg bg-white sm:w-auto dark:bg-input/30";
 
 function StatusBadge({ issue }: { issue: ProjectIssue }) {
   const t = useTranslations("Tasks");
@@ -126,6 +126,7 @@ function StatusBadge({ issue }: { issue: ProjectIssue }) {
 }
 
 function ProjectHeader(props: {
+  view: TasksView;
   issueCount: number;
   totalCount: number;
   statusFilter: IssueStatus[];
@@ -156,12 +157,14 @@ function ProjectHeader(props: {
       <div className="border-b">
         <div className="flex min-h-14 items-center gap-4 px-4 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="bg-muted text-foreground flex size-7 shrink-0 items-center justify-center rounded-md">
+            <div className="text-foreground flex size-7 shrink-0 items-center justify-center rounded-md border">
               <ProjectIcon className="size-4" />
             </div>
-            <h1 className="text-foreground/85 truncate px-2 text-[14px] font-medium">{t("title")}</h1>
+            <h1 className="text-foreground/85 truncate px-2 text-[14px] font-medium">
+              {props.view === "mine" ? t("mine.title") : t("title")}
+            </h1>
             <span className="text-muted-foreground hidden truncate text-[13px] md:inline">
-              {t("description")}
+              {props.view === "mine" ? t("mine.description") : t("description")}
             </span>
           </div>
 
@@ -238,7 +241,7 @@ function ProjectHeader(props: {
                 <SlidersHorizontal className="size-3.5" />
                 {t("filters.title")}
                 {props.activeFilterCount > 0 ? (
-                  <span className="bg-muted text-foreground inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium">
+                  <span className="bg-foreground text-background inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-medium">
                     {props.activeFilterCount}
                   </span>
                 ) : null}
@@ -326,7 +329,7 @@ function SpreadsheetCell(props: { children: React.ReactNode; className?: string 
   return (
     <td
       className={cn(
-        "group-hover:bg-muted/60 h-11 border-r border-b px-4 align-middle text-sm text-zinc-700 transition-colors dark:text-zinc-300",
+        "h-11 border-r group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900/60 border-b px-4 align-middle text-sm text-zinc-700 transition-colors dark:text-zinc-300",
         props.className,
       )}
     >
@@ -335,16 +338,28 @@ function SpreadsheetCell(props: { children: React.ReactNode; className?: string 
   );
 }
 
+// "all": every task (/dashboard/tasks). "mine": the page passes only the
+// signed-in user's tasks (/dashboard/my-tasks); only the heading differs.
+export type TasksView = "all" | "mine";
+
 export function ProjectManagementIssueSpreadsheet1({
   issues,
   options,
   currentUserId,
+  currentUser = null,
+  initialTaskId = null,
   embedded = false,
+  view = "all",
 }: {
   issues: ProjectIssue[];
   options: TaskFormOptions;
   currentUserId: number | null;
+  // The signed-in team member, for comments.
+  currentUser?: CommentPerson | null;
+  // Opens this task's details dialog on load (?task=<id>).
+  initialTaskId?: number | null;
   embedded?: boolean;
+  view?: TasksView;
 }) {
   const t = useTranslations("Tasks");
   const router = useRouter();
@@ -354,18 +369,15 @@ export function ProjectManagementIssueSpreadsheet1({
   const [clientFilter, setClientFilter] = useState<number[]>([]);
   const [assigneeFilter, setAssigneeFilter] = useState<AssigneeFilter>("all");
   const [sortBy, setSortBy] = useState<SpreadsheetSortKey>("manual");
-  const [sheet, setSheet] = useState<{ open: boolean; issue?: ProjectIssue }>({ open: false });
+  // The new-task dialog; a fresh key per opening resets the draft.
+  const [newTask, setNewTask] = useState({ key: 0, open: false });
+  const openNewTask = () => setNewTask((current) => ({ key: current.key + 1, open: true }));
+  // Details dialog: follow the task by id so it picks up refreshed data.
+  const [detailsId, setDetailsId] = useState<number | null>(initialTaskId);
+  const [detailsOpen, setDetailsOpen] = useState(initialTaskId !== null);
+  const detailsIssue = useMemo(() => issues.find((issue) => issue.id === detailsId) ?? null, [detailsId, issues]);
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const today = new Date().toISOString().slice(0, 10);
-
-  const createDefaults = useMemo<Partial<TaskFormValues>>(
-    () => (currentUserId ? { assigneeId: currentUserId } : {}),
-    [currentUserId],
-  );
-  const editIssue = useMemo(
-    () => (sheet.issue ? { id: sheet.issue.id, values: toIssueFormValues(sheet.issue) } : undefined),
-    [sheet.issue],
-  );
 
   // Clients that have issues, for the filter menu.
   const issueClients = useMemo(() => {
@@ -380,15 +392,15 @@ export function ProjectManagementIssueSpreadsheet1({
       if (!statusFilter.includes(issue.status)) return false;
       if (priorityFilter.length > 0 && !priorityFilter.includes(issue.priority)) return false;
       if (clientFilter.length > 0 && !(issue.client && clientFilter.includes(issue.client.id))) return false;
-      if (assigneeFilter === "me" && issue.assignee?.id !== currentUserId) return false;
-      if (assigneeFilter.startsWith("user:") && `user:${issue.assignee?.id}` !== assigneeFilter) return false;
+      if (assigneeFilter === "me" && !issue.assignees.some((person) => person.id === currentUserId)) return false;
+      if (assigneeFilter.startsWith("user:") && !issue.assignees.some((person) => `user:${person.id}` === assigneeFilter)) return false;
       if (normalizedQuery.length === 0) return true;
 
       return [
         issue.name,
         issue.description,
         issue.client?.name ?? "",
-        issue.assignee?.name ?? "",
+        ...issue.assignees.map((person) => person.name),
         issue.recurrence?.offer?.label ?? "",
         t(`status.${issue.status}`),
         t(`priority.${issue.priority}`),
@@ -444,7 +456,7 @@ export function ProjectManagementIssueSpreadsheet1({
       <tr>
         <th
           className={cn(
-            "bg-muted sticky top-0 z-30 h-11 border-r border-b px-4 text-left text-[13px] font-medium text-zinc-900 sm:left-0 dark:text-zinc-100",
+            "bg-white dark:bg-background sticky top-0 z-30 h-11 border-r border-b px-4 text-left text-[13px] font-medium text-zinc-900 sm:left-0 dark:text-zinc-100",
             nameColumnClassName,
           )}
         >
@@ -454,7 +466,7 @@ export function ProjectManagementIssueSpreadsheet1({
           <th
             key={column.key}
             className={cn(
-              "bg-muted sticky top-0 z-20 h-11 border-r border-b px-4 text-left text-[13px] font-medium text-zinc-900 last:border-r-0 dark:text-zinc-100",
+              "bg-white dark:bg-background sticky top-0 z-20 h-11 border-r border-b px-4 text-left text-[13px] font-medium text-zinc-900 last:border-r-0 dark:text-zinc-100",
               column.width,
             )}
           >
@@ -467,9 +479,11 @@ export function ProjectManagementIssueSpreadsheet1({
 
   return (
     <>
-      <div className="bg-background flex h-full flex-col overflow-hidden rounded-xl border">
+      {/* Full-bleed: cancels #dashboard-main's padding and fills the white panel. */}
+      <div className="bg-white dark:bg-background -m-3 flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden sm:-m-4 md:-m-6 lg:h-[calc(100svh-4.5rem-2px)]">
         {!embedded ? (
           <ProjectHeader
+            view={view}
             issueCount={visibleIssues.length}
             totalCount={issues.length}
             statusFilter={statusFilter}
@@ -490,13 +504,13 @@ export function ProjectManagementIssueSpreadsheet1({
             onAssigneeFilterChange={setAssigneeFilter}
             onSortChange={setSortBy}
             onResetControls={resetControls}
-            onAddIssue={() => setSheet({ open: true })}
+            onAddIssue={() => openNewTask()}
           />
         ) : null}
 
         <div className="flex-1 overflow-hidden">
-          <div className="horizontal-scrollbar vertical-scrollbar h-full max-h-[calc(100dvh-14rem)] overflow-auto">
-            <table className="bg-background w-full min-w-[1240px] border-separate border-spacing-0">
+          <div className="horizontal-scrollbar vertical-scrollbar h-full overflow-auto">
+            <table className="bg-white dark:bg-background w-full min-w-[1240px] border-separate border-spacing-0">
               {tableHead}
               {visibleIssues.length > 0 ? (
                 <tbody>
@@ -506,11 +520,14 @@ export function ProjectManagementIssueSpreadsheet1({
                       <tr
                         key={issue.id}
                         className="group cursor-pointer"
-                        onClick={() => setSheet({ open: true, issue })}
+                        onClick={() => {
+                          setDetailsId(issue.id);
+                          setDetailsOpen(true);
+                        }}
                       >
                         <td
                           className={cn(
-                            "bg-background group-hover:bg-muted z-10 h-11 border-r border-b px-4 align-middle transition-colors sm:sticky sm:left-0",
+                            "bg-white dark:bg-background z-10 h-11 group-hover:bg-zinc-50 dark:group-hover:bg-zinc-900 border-r border-b px-4 align-middle transition-colors sm:sticky sm:left-0",
                             nameColumnClassName,
                           )}
                         >
@@ -540,7 +557,12 @@ export function ProjectManagementIssueSpreadsheet1({
                                 <MoreHorizontal className="size-4" />
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end" onClick={(event) => event.stopPropagation()}>
-                                <DropdownMenuItem onClick={() => setSheet({ open: true, issue })}>
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setDetailsId(issue.id);
+                                    setDetailsOpen(true);
+                                  }}
+                                >
                                   <Pencil />
                                   {t("edit")}
                                 </DropdownMenuItem>
@@ -585,16 +607,8 @@ export function ProjectManagementIssueSpreadsheet1({
                         </SpreadsheetCell>
 
                         <SpreadsheetCell>
-                          {issue.assignee ? (
-                            <div className="inline-flex items-center gap-2">
-                              <Avatar className="size-6">
-                                {issue.assignee.avatar ? (
-                                  <AvatarImage src={issue.assignee.avatar} alt={issue.assignee.name} />
-                                ) : null}
-                                <AvatarFallback className="text-[10px]">{issue.assignee.initials}</AvatarFallback>
-                              </Avatar>
-                              <span className="truncate text-[13px]">{issue.assignee.name}</span>
-                            </div>
+                          {issue.assignees.length > 0 ? (
+                            <AssigneeAvatars people={issue.assignees} showName className="text-[13px]" />
                           ) : (
                             <span className="text-muted-foreground">{t("noAssignee")}</span>
                           )}
@@ -629,9 +643,9 @@ export function ProjectManagementIssueSpreadsheet1({
             </table>
 
             {visibleIssues.length === 0 && (
-              <div className="bg-background flex min-h-[360px] items-center justify-center border-b px-6 py-10">
-                <div className="bg-card border-border/60 w-full max-w-md rounded-2xl border px-8 py-10 text-center shadow-sm">
-                  <div className="bg-muted mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl">
+              <div className="bg-white dark:bg-background flex min-h-[360px] items-center justify-center px-6 py-10">
+                <div className="bg-white dark:bg-background w-full max-w-md rounded-2xl border px-8 py-10 text-center shadow-sm">
+                  <div className="mx-auto border mb-4 flex size-12 items-center justify-center rounded-2xl">
                     <Search className="text-muted-foreground size-5" />
                   </div>
                   <div className="flex flex-col gap-2">
@@ -645,8 +659,8 @@ export function ProjectManagementIssueSpreadsheet1({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="mt-5 h-9 gap-1.5"
-                    onClick={hasControlsApplied ? resetControls : () => setSheet({ open: true })}
+                    className="mt-5 h-9 gap-1.5 bg-white dark:bg-input/30"
+                    onClick={hasControlsApplied ? resetControls : () => openNewTask()}
                   >
                     {hasControlsApplied ? <X className="size-3.5" /> : <Plus className="size-3.5" />}
                     {hasControlsApplied ? t("empty.reset") : t("new")}
@@ -658,12 +672,22 @@ export function ProjectManagementIssueSpreadsheet1({
         </div>
       </div>
 
-      <CreateIssueSheet
-        open={sheet.open}
-        onOpenChange={(open) => setSheet((current) => ({ ...current, open }))}
+      <TaskDialog
+        key={`new-${newTask.key}`}
+        creating
+        issue={null}
+        open={newTask.open}
+        onOpenChange={(value) => setNewTask((current) => ({ ...current, open: value }))}
         options={options}
-        issue={editIssue}
-        defaults={createDefaults}
+        currentUser={currentUser}
+      />
+
+      <TaskDialog
+        issue={detailsIssue}
+        open={detailsOpen && detailsIssue !== null}
+        onOpenChange={setDetailsOpen}
+        options={options}
+        currentUser={currentUser}
       />
     </>
   );

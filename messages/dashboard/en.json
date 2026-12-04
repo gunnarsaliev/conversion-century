@@ -25,7 +25,8 @@
       "settings": "Settings",
       "translations": "Translations",
       "seo": "SEO",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "myTasks": "My tasks"
     },
     "user": {
       "profile": "Profile Settings",
@@ -700,7 +701,38 @@
     "example3": "Who manages the most clients?",
     "example4": "Show the latest consultations",
     "loading": "Opening chat…",
-    "expired": "This conversation has expired and can no longer be continued. You can still read it, or start a new search."
+    "assistantName": "Conversion Century AI",
+    "assistantRole": "CMS assistant",
+    "stepsTitle": "{count, plural, one {Searched the database (# step)} other {Searched the database (# steps)}}",
+    "stepFailed": "Search failed",
+    "copy": "Copy answer",
+    "copied": "Answer copied",
+    "railNote": "Reads your data · creates offers only with your approval",
+    "scope": "Clients, leads, offers, team & content",
+    "continued": "Continued in a new session",
+    "model": {
+      "title": "Model",
+      "label": "Model: {model}",
+      "search": "Search models…",
+      "empty": "No models found.",
+      "noFavorites": "No favorites yet — star a model.",
+      "favorites": "Favorites",
+      "selected": "Selected",
+      "favorite": "Add {model} to favorites",
+      "unfavorite": "Remove {model} from favorites",
+      "badges": {
+        "default": "Default"
+      },
+      "hints": {
+        "balanced": "Default · good with data",
+        "reasoning": "Thinks longer · complex questions",
+        "fast": "Fast and cheap",
+        "fastest": "Fastest · simple lookups",
+        "google": "Google · fast"
+      }
+    },
+    "creatingTask": "Creating the task…",
+    "taskNotCreated": "The task wasn't created."
   },
   "RecentChats": {
     "title": "Recent chats",
@@ -745,7 +777,10 @@
     "offers": "Offers",
     "offersValue": "{total, plural, one {# offer} other {# offers}} · {accepted} accepted ({value}){pending, plural, =0 {} other { · # pending}}",
     "checklist": "Checklist",
-    "checklistValue": "Checklist {done}/{total} ({percent}%)"
+    "checklistValue": "Checklist {done}/{total} ({percent}%)",
+    "taskCreated": "Task created",
+    "openTask": "Open task",
+    "subtaskCount": "{count, plural, one {# subtask} other {# subtasks}}"
   },
   "Tasks": {
     "title": "Tasks",
@@ -765,7 +800,7 @@
       "status": "Status",
       "priority": "Priority",
       "dueDate": "Due date",
-      "assignee": "Assignee",
+      "assignee": "Assignees",
       "recurring": "Recurring"
     },
     "fields": {
@@ -775,7 +810,7 @@
       "priority": "Priority / urgency",
       "status": "Status",
       "dueDate": "Due date",
-      "assignee": "Assignee",
+      "assignee": "Assignees",
       "frequency": "Repeats",
       "offer": "Offer",
       "repeatUntil": "Repeat until"
@@ -835,14 +870,15 @@
       "offerHint": "Accepted offers only. The selected client's offers are listed first.",
       "repeatUntilHint": "Optional. No new tasks are due after this date.",
       "sheetDescription": "Each task belongs to a client and has an owner and a due date. Recurring tasks are tied to an accepted offer.",
-      "descriptionPlaceholder": "What needs to be done, links, acceptance notes"
+      "descriptionPlaceholder": "What needs to be done, links, acceptance notes",
+      "cancel": "Cancel"
     },
     "errors": {
       "name": "Enter a name.",
       "description": "Enter a description.",
       "client": "Choose a client.",
       "dueDate": "Choose a due date.",
-      "assignee": "Choose an assignee.",
+      "assignee": "Choose at least one assignee.",
       "offer": "A recurring task must be tied to an offer.",
       "repeatUntil": "Must be on or after the due date.",
       "signedOut": "Your session has expired. Sign in again.",
@@ -851,6 +887,58 @@
       "update": "Couldn't save the task.",
       "delete": "Couldn't delete the task.",
       "status": "Couldn't change the status."
+    },
+    "markDone": "Mark as done",
+    "markOpen": "Mark as not done",
+    "dialog": {
+      "title": "Task: {name}",
+      "close": "Close",
+      "change": "Change {field}",
+      "completed": "Task completed",
+      "nextOccurrence": "The next occurrence has been scheduled.",
+      "created": "Task created",
+      "commentsAfterCreate": "Comments can be added once the task is created."
+    },
+    "comments": {
+      "title": "Comments",
+      "empty": "No comments yet.",
+      "placeholder": "Add a comment…",
+      "send": "Send comment",
+      "react": "Add reaction",
+      "actions": "Comment actions",
+      "copyText": "Copy text",
+      "copyLink": "Copy link",
+      "copied": "Copied to clipboard",
+      "linkCopied": "Link copied",
+      "deleted": "Comment deleted",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "unknown": "Unknown",
+      "errors": {
+        "load": "Couldn't load comments.",
+        "empty": "Write a comment first.",
+        "add": "Couldn't add the comment.",
+        "delete": "Couldn't delete the comment.",
+        "react": "Couldn't save the reaction."
+      }
+    },
+    "important": {
+      "title": "Important tasks",
+      "description": "Open urgent and high-priority tasks.",
+      "allTasks": "All tasks",
+      "completed": "Completed",
+      "emptyTitle": "No important tasks",
+      "emptyDescription": "Tasks with urgent or high priority show up here."
+    },
+    "subtasks": {
+      "title": "Subtasks",
+      "add": "Add subtask",
+      "placeholder": "Add a subtask…",
+      "remove": "Remove subtask"
+    },
+    "mine": {
+      "title": "My tasks",
+      "description": "Tasks assigned to you"
     }
   }
 }

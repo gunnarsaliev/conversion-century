@@ -12,6 +12,8 @@ import type { TaskFrequency, TaskPriority, TaskStatus } from "@/lib/task-options
 
 type TaskPerson = { id: number; name: string; initials: string; avatar: string | null };
 
+type TaskSubtask = { id: string; title: string; done: boolean };
+
 type TaskListItem = {
   id: number;
   name: string;
@@ -21,7 +23,9 @@ type TaskListItem = {
   status: TaskStatus;
   // yyyy-mm-dd
   dueDate: string;
-  assignee: TaskPerson | null;
+  // At least one; empty only if every assignee's user was deleted.
+  assignees: TaskPerson[];
+  subtasks: TaskSubtask[];
   recurrence: {
     frequency: Exclude<TaskFrequency, "none">;
     offer: { id: number; label: string } | null;
@@ -61,11 +65,16 @@ const offerLabel = (offer: Pick<Offer, "id" | "client">) => {
 
 function toListItem(task: Task): TaskListItem {
   const client = typeof task.client === "object" ? (task.client as Client) : null;
-  const user = typeof task.assignee === "object" ? (task.assignee as User) : null;
-  const avatar =
-    user?.profileImage && typeof user.profileImage === "object"
-      ? ((user.profileImage as Media).url ?? null)
-      : null;
+  const assignees = (task.assignees ?? [])
+    .filter((user): user is User => typeof user === "object" && user !== null)
+    .map((user) => {
+      const name = personName(user);
+      const avatar =
+        user.profileImage && typeof user.profileImage === "object"
+          ? ((user.profileImage as Media).url ?? null)
+          : null;
+      return { id: user.id, name, initials: initialsOf(name), avatar };
+    });
   const frequency = task.recurrence?.frequency;
   const offer = task.recurrence?.offer;
 
@@ -77,9 +86,12 @@ function toListItem(task: Task): TaskListItem {
     priority: task.priority,
     status: task.status,
     dueDate: toDay(task.dueDate),
-    assignee: user
-      ? { id: user.id, name: personName(user), initials: initialsOf(personName(user)), avatar }
-      : null,
+    assignees,
+    subtasks: (task.subtasks ?? []).map((item, index) => ({
+      id: item.id ?? `row-${index}`,
+      title: item.title,
+      done: Boolean(item.done),
+    })),
     recurrence:
       frequency && frequency !== "none"
         ? {
@@ -148,4 +160,4 @@ const getTaskFormOptions = cache(async (): Promise<TaskFormOptions> => {
 });
 
 export { getTasks, getTaskFormOptions };
-export type { TaskFormOptions, TaskListItem, TaskPerson };
+export type { TaskFormOptions, TaskListItem, TaskPerson, TaskSubtask };

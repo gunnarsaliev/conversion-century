@@ -1,7 +1,7 @@
-import { timingSafeEqual } from "node:crypto";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
+import { agentSecretMatches } from "@/lib/agent-secret";
 import { addValidity } from "@/lib/offer-form";
 import { saveOfferAs } from "@/lib/offer-save";
 
@@ -15,21 +15,13 @@ import { saveOfferAs } from "@/lib/offer-save";
 // names the signed-in user it acts for; the offer is then saved as that user,
 // under the same rules as the offer form (admins only, see offer-save.ts).
 
-const secretMatches = (given: string | null) => {
-  const secret = process.env.AGENT_API_SECRET;
-  if (!secret || !given) return false;
-  const a = Buffer.from(given);
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
-};
-
 const today = () => new Date().toISOString().slice(0, 10);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 export async function POST(request: Request) {
-  if (!secretMatches(request.headers.get("x-agent-secret"))) {
+  if (!agentSecretMatches(request.headers.get("x-agent-secret"))) {
     return Response.json({ success: false, error: "Unauthorized" }, { status: 401 });
   }
 

@@ -86,6 +86,7 @@ export interface Config {
     testimonials: Testimonial;
     offers: Offer;
     tasks: Task;
+    'task-comments': TaskComment;
     notifications: Notification;
     'page-meta': PageMeta;
     redirects: Redirect;
@@ -134,6 +135,7 @@ export interface Config {
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     offers: OffersSelect<false> | OffersSelect<true>;
     tasks: TasksSelect<false> | TasksSelect<true>;
+    'task-comments': TaskCommentsSelect<false> | TaskCommentsSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'page-meta': PageMetaSelect<false> | PageMetaSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -1424,7 +1426,14 @@ export interface Task {
   priority: 'urgent' | 'high' | 'medium' | 'low';
   status: 'backlog' | 'todo' | 'in-progress' | 'review' | 'done';
   dueDate: string;
-  assignee: number | User;
+  assignees: (number | User)[];
+  subtasks?:
+    | {
+        title: string;
+        done?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   completedAt?: string | null;
   /**
    * When Done, the next occurrence is created while the offer is accepted.
@@ -1438,6 +1447,25 @@ export interface Task {
    * The occurrence this task repeats.
    */
   previousTask?: (number | null) | Task;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "task-comments".
+ */
+export interface TaskComment {
+  id: number;
+  task: number | Task;
+  author: number | User;
+  body: string;
+  reactions?:
+    | {
+        emoji: string;
+        user: number | User;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2020,6 +2048,16 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  tasks?: {
+    /**
+     * Allow clients to find tasks.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create tasks.
+     */
+    create?: boolean | null;
+  };
   users?: {
     /**
      * Allow clients to find users.
@@ -2358,6 +2396,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tasks';
         value: number | Task;
+      } | null)
+    | ({
+        relationTo: 'task-comments';
+        value: number | TaskComment;
       } | null)
     | ({
         relationTo: 'notifications';
@@ -3258,7 +3300,14 @@ export interface TasksSelect<T extends boolean = true> {
   priority?: T;
   status?: T;
   dueDate?: T;
-  assignee?: T;
+  assignees?: T;
+  subtasks?:
+    | T
+    | {
+        title?: T;
+        done?: T;
+        id?: T;
+      };
   completedAt?: T;
   recurrence?:
     | T
@@ -3268,6 +3317,24 @@ export interface TasksSelect<T extends boolean = true> {
         repeatUntil?: T;
       };
   previousTask?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "task-comments_select".
+ */
+export interface TaskCommentsSelect<T extends boolean = true> {
+  task?: T;
+  author?: T;
+  body?: T;
+  reactions?:
+    | T
+    | {
+        emoji?: T;
+        user?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3737,6 +3804,12 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         find?: T;
         update?: T;
       };
+  tasks?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+      };
   users?:
     | T
     | {
@@ -3971,6 +4044,7 @@ export interface TaskCreateCollectionExport {
       | 'testimonials'
       | 'offers'
       | 'tasks'
+      | 'task-comments'
       | 'notifications'
       | 'page-meta'
       | 'redirects'

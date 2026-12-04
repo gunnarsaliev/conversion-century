@@ -102,6 +102,7 @@ const sidebarData: SidebarData = {
         { key: "leads", icon: sidebarIcons.leads, href: "/dashboard/leads" },
         { key: "clients", icon: sidebarIcons.clients, href: "/dashboard/clients" },
         { key: "tasks", icon: sidebarIcons.tasks, href: "/dashboard/tasks" },
+        { key: "myTasks", icon: sidebarIcons.myTasks, href: "/dashboard/my-tasks" },
       ],
     },
     {

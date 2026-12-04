@@ -20,7 +20,33 @@ export type SavedChat = {
   id: number;
   title: string;
   session: ClientSessionState | null;
+  /** The current eve session's stream. */
   events: SessionStreamEvent[];
+  /**
+   * Streams of earlier sessions, oldest first. A chat whose session could no
+   * longer be resumed carries on in a new session; the old part stays here.
+   */
+  archived: SessionStreamEvent[][];
+};
+
+// The `events` JSON field holds either the stream (a chat that never changed
+// session) or { archived, current } once it has. No schema change needed.
+type StoredEvents =
+  | SessionStreamEvent[]
+  | { archived: SessionStreamEvent[][]; current: SessionStreamEvent[] };
+
+const readEvents = (value: unknown): { events: SessionStreamEvent[]; archived: SessionStreamEvent[][] } => {
+  if (Array.isArray(value)) return { events: value as SessionStreamEvent[], archived: [] };
+  if (value && typeof value === "object" && "current" in value) {
+    const stored = value as { archived?: unknown; current?: unknown };
+    return {
+      events: Array.isArray(stored.current) ? (stored.current as SessionStreamEvent[]) : [],
+      archived: Array.isArray(stored.archived)
+        ? (stored.archived.filter(Array.isArray) as SessionStreamEvent[][])
+        : [],
+    };
+  }
+  return { events: [], archived: [] };
 };
 
 async function getSignedInUser() {
@@ -82,7 +108,7 @@ export async function getChat(id: number): Promise<SavedChat | null> {
     id: doc.id,
     title: doc.title,
     session: (doc.session as ClientSessionState | null) ?? null,
-    events: Array.isArray(doc.events) ? (doc.events as SessionStreamEvent[]) : [],
+    ...readEvents(doc.events),
   };
 }
 
@@ -109,10 +135,17 @@ export async function createChat(input: {
   return doc.id;
 }
 
-/** Stores the conversation after each finished turn. */
+/**
+ * Stores the conversation after each finished turn. `archived`: earlier
+ * sessions of a continued chat; the chat then also moves to the new session.
+ */
 export async function saveChat(
   id: number,
-  input: { session: ClientSessionState | null; events: readonly SessionStreamEvent[] },
+  input: {
+    session: ClientSessionState | null;
+    events: readonly SessionStreamEvent[];
+    archived?: readonly (readonly SessionStreamEvent[])[];
+  },
 ): Promise<void> {
   const { payload, user } = await getSignedInUser();
   if (!user) throw new Error("Not signed in");
@@ -123,7 +156,10 @@ export async function saveChat(
     data: {
       // JSON fields: plain, serialisable values straight from the eve client.
       session: input.session ? { ...input.session } : null,
-      events: [...input.events],
+      ...(input.session?.sessionId && { sessionId: input.session.sessionId }),
+      events: (input.archived?.length
+        ? { archived: input.archived.map((events) => [...events]), current: [...input.events] }
+        : [...input.events]) satisfies StoredEvents,
       lastMessageAt: new Date().toISOString(),
     },
     overrideAccess: false,

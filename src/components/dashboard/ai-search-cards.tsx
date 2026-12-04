@@ -22,7 +22,10 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import * as React from "react";
 
+import Link from "next/link";
+
 import { usePdfDownload } from "@/components/offer/pdf-download-button";
+import { PRIORITY_CLASS_NAMES } from "@/components/project-management/issue-core";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -457,4 +460,87 @@ const OfferCreatedCard = ({ id }: { id: number }) => {
   );
 };
 
-export { ClientCards, ConsultationCards, OfferCreatedCard };
+// agent/tools/create_task.ts output (CreatedTask there): the card is drawn
+// from it directly, no extra request.
+type CreatedTaskData = {
+  id: number;
+  name: string;
+  client: string;
+  priority: "urgent" | "high" | "medium" | "low";
+  status: "backlog" | "todo" | "in-progress" | "review" | "done";
+  dueDate: string;
+  assignees: string[];
+  subtasks: number;
+  frequency: "weekly" | "monthly" | "quarterly" | "yearly" | null;
+};
+
+const createdTask = (output: unknown): CreatedTaskData | null => {
+  const task = output as Partial<CreatedTaskData> | null;
+  return task && typeof task.id === "number" && typeof task.name === "string"
+    ? (task as CreatedTaskData)
+    : null;
+};
+
+/** The task the agent just created, with a link that opens it. */
+const TaskCreatedCard = ({ task }: { task: CreatedTaskData }) => {
+  const t = useTranslations("AiCards");
+  const tTasks = useTranslations("Tasks");
+  const locale = useLocale();
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-sm shadow-xs">
+      <div className="min-w-0">
+        <p className="flex items-center gap-1.5 text-xs font-medium tracking-wide text-primary uppercase">
+          <CircleCheck className="size-3.5" aria-hidden="true" />
+          {t("taskCreated")}
+        </p>
+        <p className="truncate text-base font-semibold">{task.name}</p>
+        <p className="flex items-center gap-1.5 truncate text-muted-foreground">
+          <Building2 className="size-3.5 shrink-0" aria-hidden="true" />
+          {task.client}
+        </p>
+      </div>
+
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 border-t pt-3 sm:grid-cols-4">
+        <div>
+          <dt className="text-xs text-muted-foreground">{tTasks("columns.priority")}</dt>
+          <dd className={cn("font-medium", PRIORITY_CLASS_NAMES[task.priority])}>
+            {tTasks(`priority.${task.priority}`)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">{tTasks("columns.status")}</dt>
+          <dd>{tTasks(`status.${task.status}`)}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">{tTasks("columns.dueDate")}</dt>
+          <dd className="flex items-center gap-1">
+            <CalendarDays className="size-3.5 text-muted-foreground" aria-hidden="true" />
+            {formatDashboardDate(task.dueDate, locale)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">{tTasks("columns.recurring")}</dt>
+          <dd>{tTasks(`frequency.${task.frequency ?? "none"}`)}</dd>
+        </div>
+      </dl>
+
+      <p className="flex items-center gap-1.5 text-muted-foreground">
+        <UserRound className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 truncate">{task.assignees.join(", ")}</span>
+        {task.subtasks > 0 ? (
+          <span className="ml-auto shrink-0">{t("subtaskCount", { count: task.subtasks })}</span>
+        ) : null}
+      </p>
+
+      <div>
+        <Link href={`/dashboard/tasks?task=${task.id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+          {t("openTask")}
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+export { ClientCards, ConsultationCards, createdTask, OfferCreatedCard, TaskCreatedCard };

@@ -33,6 +33,10 @@ import * as migration_20261201_165342_mcp_content_update from './20261201_165342
 import * as migration_20261202_090028_localize_team_fields from './20261202_090028_localize_team_fields';
 import * as migration_20261203_142911_case_study_services from './20261203_142911_case_study_services';
 import * as migration_20261204_082100_tasks from './20261204_082100_tasks';
+import * as migration_20261204_094306_task_comments from './20261204_094306_task_comments';
+import * as migration_20261204_095414_task_assignees from './20261204_095414_task_assignees';
+import * as migration_20261204_095905_task_subtasks from './20261204_095905_task_subtasks';
+import * as migration_20261204_110145_mcp_tasks from './20261204_110145_mcp_tasks';
 
 export const migrations = [
   {
@@ -208,6 +212,26 @@ export const migrations = [
   {
     up: migration_20261204_082100_tasks.up,
     down: migration_20261204_082100_tasks.down,
-    name: '20261204_082100_tasks'
+    name: '20261204_082100_tasks',
+  },
+  {
+    up: migration_20261204_094306_task_comments.up,
+    down: migration_20261204_094306_task_comments.down,
+    name: '20261204_094306_task_comments',
+  },
+  {
+    up: migration_20261204_095414_task_assignees.up,
+    down: migration_20261204_095414_task_assignees.down,
+    name: '20261204_095414_task_assignees',
+  },
+  {
+    up: migration_20261204_095905_task_subtasks.up,
+    down: migration_20261204_095905_task_subtasks.down,
+    name: '20261204_095905_task_subtasks',
+  },
+  {
+    up: migration_20261204_110145_mcp_tasks.up,
+    down: migration_20261204_110145_mcp_tasks.down,
+    name: '20261204_110145_mcp_tasks'
   },
 ];
