@@ -4,7 +4,6 @@ import {
   IS_INDEXABLE,
   OG_LOCALES,
   SITE_NAME,
-  SITE_URL,
   absoluteUrl,
   alternateLanguages,
   localesOf,
@@ -12,6 +11,7 @@ import {
   type Locale,
   type LocalizedPath,
 } from "./site";
+import { ogCardUrl } from "./og-card";
 
 type BuildMetadataOptions = {
   title: string;
@@ -41,7 +41,7 @@ export function buildMetadata({
   const url = localizedUrl(path, locale);
   const otherLocale: Locale = locale === "bg" ? "en" : "bg";
   // Always set explicitly: page-level openGraph replaces the parent's, so
-  // fall back to the generated default image (src/app/og-default.png).
+  // fall back to a generated card with the page's title (src/app/og-card.png).
   const imageUrl = image ? absoluteUrl(image.url) : undefined;
   const images = image && imageUrl
     ? [
@@ -54,8 +54,8 @@ export function buildMetadata({
       ]
     : [
         {
-          url: `${SITE_URL}/og-default.png`,
-          alt: SITE_NAME,
+          url: ogCardUrl(title),
+          alt: `${title} – ${SITE_NAME}`,
           width: 1200,
           height: 630,
         },

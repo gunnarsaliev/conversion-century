@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test:seo": "node scripts/test-seo.mjs",
     "generate:types": "node scripts/payload-esm.mjs generate:types",
     "migrate": "node scripts/payload-esm.mjs migrate",
     "migrate:create": "node scripts/payload-esm.mjs migrate:create",

@@ -29,6 +29,8 @@ const nextConfig = {
   // The offer PDF reads its font and images from disk by path, which the
   // file tracer can't see; ship them with that route.
   outputFileTracingIncludes: {
+    // Fonts for the generated social cards (src/app/og-card.png).
+    '/og-card.png': ['./assets/fonts/*.ttf'],
     '/*/{special-offer,offers/*}/pdf': [
       './node_modules/@expo-google-fonts/inter/{400Regular,600SemiBold,700Bold}/*.ttf',
       './src/app/**/offer/*.png',
@@ -97,8 +99,9 @@ const nextConfig = {
     // a separate Vercel image transformation.
     formats: ['image/webp'],
     deviceSizes: [640, 1080, 1920],
-    // CMS uploads never change in place (a new upload gets a new filename).
-    minimumCacheTTL: 2678400,
+    // CMS uploads never change in place (a new upload gets a new filename),
+    // so an optimized image can be cached for a year.
+    minimumCacheTTL: 31536000,
     remotePatterns: [
       {
         protocol: 'https',
@@ -115,6 +118,12 @@ const nextConfig = {
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',
+      },
+      // YouTube thumbnails for src/components/ui/video-embed.tsx.
+      {
+        protocol: 'https',
+        hostname: 'i.ytimg.com',
+        pathname: '/vi/**',
       },
     ],
   },
