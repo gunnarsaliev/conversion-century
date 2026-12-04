@@ -772,6 +772,7 @@
     "approach": "Our approach"
   },
   "Events": {
+    "moreEvents": "More events and media",
     "heading": "Events & Media",
     "description": "Conferences, webinars, podcasts and press featuring our team.",
     "empty": "No events are available yet.",

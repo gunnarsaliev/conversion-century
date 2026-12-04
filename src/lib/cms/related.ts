@@ -97,3 +97,26 @@ export function serviceLinks(services: unknown[] | null | undefined): RelatedIte
       description: service.meta?.description ?? undefined,
     }));
 }
+
+// The three newest published events other than `excludeId`, for the "More
+// events" section of an event page (so no event page is a dead end).
+export async function getOtherEvents(locale: string, excludeId: number): Promise<RelatedItem[]> {
+  "use cache";
+  cmsCache("events", "media");
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({
+    collection: "events",
+    locale: locale as "en" | "bg",
+    where: { ...translated, _status: { equals: "published" }, id: { not_equals: excludeId } },
+    depth: 1,
+    limit: 3,
+    sort: "-startDate",
+    select: { title: true, slug: true, image: true, excerpt: true, meta: { description: true } },
+  });
+  return docs.map((doc) => ({
+    title: doc.title,
+    href: `/events-and-media/${doc.slug ?? doc.id}`,
+    image: mediaUrl(doc.image),
+    description: doc.excerpt ?? doc.meta?.description ?? undefined,
+  }));
+}

@@ -11,6 +11,7 @@ const ICONS = {
   consultations: "calendar-checkmark-20",
   leads: "person-add-20",
   clients: "people-20",
+  tasks: "clipboard-task-20",
   offers: "document-text-20",
   pricelist: "receipt-20",
   media: "image-20",

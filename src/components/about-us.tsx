@@ -15,6 +15,7 @@ import { PartnerBadges } from "@/components/partner-badges";
 import { Button } from "@/components/ui/button";
 import type { TeamMember } from "@/lib/team-members";
 import { CmsImage } from "@/components/cms-image";
+import { Link } from "@/i18n/navigation";
 import { mediaUrl } from "@/lib/client-testimonials";
 import type { AboutPage } from "../../payload-types";
 
@@ -182,7 +183,16 @@ export function AboutPeople({
                   sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
                   wrapperClassName="aspect-square rounded-2xl bg-muted"
                 />
-                <p className="mt-3 text-sm font-semibold">{member.name}</p>
+                <p className="mt-3 text-sm font-semibold">
+                  {/* Authors link to their articles (E-E-A-T: who writes here). */}
+                  {member.authorHref ? (
+                    <Link href={member.authorHref} className="underline-offset-4 hover:text-primary hover:underline">
+                      {member.name}
+                    </Link>
+                  ) : (
+                    member.name
+                  )}
+                </p>
                 {member.role && <p className="text-sm text-muted-foreground">{member.role}</p>}
               </li>
             ))}

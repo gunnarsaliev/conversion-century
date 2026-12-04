@@ -24,7 +24,8 @@
       "admin": "Admin",
       "settings": "Settings",
       "translations": "Translations",
-      "seo": "SEO"
+      "seo": "SEO",
+      "tasks": "Tasks"
     },
     "user": {
       "profile": "Profile Settings",
@@ -745,5 +746,111 @@
     "offersValue": "{total, plural, one {# offer} other {# offers}} · {accepted} accepted ({value}){pending, plural, =0 {} other { · # pending}}",
     "checklist": "Checklist",
     "checklistValue": "Checklist {done}/{total} ({percent}%)"
+  },
+  "Tasks": {
+    "title": "Tasks",
+    "description": "Work for each client: owners, due dates and recurring work from offers",
+    "new": "New task",
+    "visibleCount": "{count, plural, one {# task} other {# tasks}}",
+    "search": "Search tasks",
+    "reset": "Reset",
+    "edit": "Edit",
+    "delete": "Delete",
+    "rowActions": "Task actions",
+    "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+    "overdue": "Overdue",
+    "noAssignee": "No owner",
+    "columns": {
+      "group": "Group",
+      "status": "Status",
+      "priority": "Priority",
+      "dueDate": "Due date",
+      "assignee": "Assignee",
+      "recurring": "Recurring"
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "group": "Group (client)",
+      "priority": "Priority / urgency",
+      "status": "Status",
+      "dueDate": "Due date",
+      "assignee": "Assignee",
+      "frequency": "Repeats",
+      "offer": "Offer",
+      "repeatUntil": "Repeat until"
+    },
+    "status": {
+      "change": "Change status",
+      "backlog": "Backlog",
+      "todo": "To do",
+      "in-progress": "In progress",
+      "review": "Review",
+      "done": "Done"
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "frequency": {
+      "none": "Doesn't repeat",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "yearly": "Yearly"
+    },
+    "filters": {
+      "title": "Filters",
+      "visibleStatuses": "Visible statuses",
+      "everyone": "Everyone",
+      "me": "Assigned to me"
+    },
+    "sort": {
+      "title": "Sort",
+      "manual": "Manual",
+      "name": "Name",
+      "priority": "Priority",
+      "dueDate": "Due date"
+    },
+    "empty": {
+      "title": "No tasks yet",
+      "body": "Add the first task to start planning client work.",
+      "filteredTitle": "No tasks match the current view",
+      "filteredBody": "Try a different search, adjust the filters, or reset the view.",
+      "reset": "Reset view"
+    },
+    "form": {
+      "newTitle": "New task",
+      "editTitle": "Edit task",
+      "create": "Create task",
+      "creating": "Creating…",
+      "save": "Save",
+      "namePlaceholder": "e.g. Monthly SEO report",
+      "selectPlaceholder": "Select…",
+      "noResults": "Nothing to choose",
+      "sectionRecurring": "Recurring",
+      "recurringHint": "When a recurring task is marked Done, the next one is created automatically while its offer is accepted.",
+      "offerHint": "Accepted offers only. The selected client's offers are listed first.",
+      "repeatUntilHint": "Optional. No new tasks are due after this date.",
+      "sheetDescription": "Each task belongs to a client and has an owner and a due date. Recurring tasks are tied to an accepted offer.",
+      "descriptionPlaceholder": "What needs to be done, links, acceptance notes"
+    },
+    "errors": {
+      "name": "Enter a name.",
+      "description": "Enter a description.",
+      "client": "Choose a client.",
+      "dueDate": "Choose a due date.",
+      "assignee": "Choose an assignee.",
+      "offer": "A recurring task must be tied to an offer.",
+      "repeatUntil": "Must be on or after the due date.",
+      "signedOut": "Your session has expired. Sign in again.",
+      "invalid": "Some fields are invalid.",
+      "create": "Couldn't create the task.",
+      "update": "Couldn't save the task.",
+      "delete": "Couldn't delete the task.",
+      "status": "Couldn't change the status."
+    }
   }
 }

@@ -85,6 +85,7 @@ export interface Config {
     events: Event;
     testimonials: Testimonial;
     offers: Offer;
+    tasks: Task;
     notifications: Notification;
     'page-meta': PageMeta;
     redirects: Redirect;
@@ -132,6 +133,7 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     offers: OffersSelect<false> | OffersSelect<true>;
+    tasks: TasksSelect<false> | TasksSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'page-meta': PageMetaSelect<false> | PageMetaSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -1412,6 +1414,35 @@ export interface Offer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks".
+ */
+export interface Task {
+  id: number;
+  name: string;
+  description: string;
+  client: number | Client;
+  priority: 'urgent' | 'high' | 'medium' | 'low';
+  status: 'backlog' | 'todo' | 'in-progress' | 'review' | 'done';
+  dueDate: string;
+  assignee: number | User;
+  completedAt?: string | null;
+  /**
+   * When Done, the next occurrence is created while the offer is accepted.
+   */
+  recurrence?: {
+    frequency?: ('none' | 'weekly' | 'monthly' | 'quarterly' | 'yearly') | null;
+    offer?: (number | null) | Offer;
+    repeatUntil?: string | null;
+  };
+  /**
+   * The occurrence this task repeats.
+   */
+  previousTask?: (number | null) | Task;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notifications".
  */
 export interface Notification {
@@ -2325,6 +2356,10 @@ export interface PayloadLockedDocument {
         value: number | Offer;
       } | null)
     | ({
+        relationTo: 'tasks';
+        value: number | Task;
+      } | null)
+    | ({
         relationTo: 'notifications';
         value: number | Notification;
       } | null)
@@ -3214,6 +3249,30 @@ export interface OffersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tasks_select".
+ */
+export interface TasksSelect<T extends boolean = true> {
+  name?: T;
+  description?: T;
+  client?: T;
+  priority?: T;
+  status?: T;
+  dueDate?: T;
+  assignee?: T;
+  completedAt?: T;
+  recurrence?:
+    | T
+    | {
+        frequency?: T;
+        offer?: T;
+        repeatUntil?: T;
+      };
+  previousTask?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notifications_select".
  */
 export interface NotificationsSelect<T extends boolean = true> {
@@ -3911,6 +3970,7 @@ export interface TaskCreateCollectionExport {
       | 'events'
       | 'testimonials'
       | 'offers'
+      | 'tasks'
       | 'notifications'
       | 'page-meta'
       | 'redirects'

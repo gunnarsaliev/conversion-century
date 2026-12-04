@@ -2,6 +2,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 
 import { cmsCache } from "@/lib/cms/cache";
+import { authorPath } from "@/lib/seo/site";
 
 // Featured members are shown first on the team page, in this exact order.
 export const FEATURED_TEAM_IDS = [2, 5, 3, 1];
@@ -11,6 +12,8 @@ export type TeamMember = {
   name: string;
   role: string;
   image: string;
+  /** Their author page, if they have a published post (it 404s otherwise). */
+  authorHref?: string;
 };
 
 // Team members with a profile photo, read from the `users` collection.
@@ -27,8 +30,18 @@ export const getTeamMembers = async (
   activeOnly = false,
 ): Promise<TeamMember[]> => {
   "use cache";
-  cmsCache("users", "media");
+  cmsCache("users", "media", "blog");
   const payload = await getPayload({ config });
+  const { docs: posts } = await payload.find({
+    collection: "blog",
+    where: { _status: { equals: "published" } },
+    depth: 0,
+    pagination: false,
+    select: { author: true },
+  });
+  const authorIds = new Set(
+    posts.map((post) => (typeof post.author === "object" ? post.author?.id : post.author)),
+  );
   const { docs } = await payload.find({
     collection: "users",
     locale,
@@ -40,6 +53,7 @@ export const getTeamMembers = async (
     select: {
       firstName: true,
       lastName: true,
+      slug: true,
       email: true,
       jobTitle: true,
       profileImage: true,
@@ -60,6 +74,7 @@ export const getTeamMembers = async (
               user.email,
             role: user.jobTitle ?? "",
             image: user.profileImage.url,
+            ...(authorIds.has(user.id) && { authorHref: authorPath(user) }),
           },
         ]
       : [],

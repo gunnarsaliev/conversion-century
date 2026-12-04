@@ -18,6 +18,8 @@ import { buildMetadata, mediaImage, truncate } from "@/lib/seo/metadata";
 import { localizedDocPath, pageBreadcrumbs } from "@/lib/seo/pages";
 import { graph, articleSchema, eventSchema } from "@/lib/seo/schema";
 import { toLocale } from "@/lib/seo/site";
+import { getOtherEvents } from "@/lib/cms/related";
+import { RelatedLinks } from "@/components/related-links";
 
 type EventDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -73,6 +75,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const seoLocale = toLocale(locale);
   const path = await localizedDocPath("events", event.id, "/events-and-media");
   const description = event.meta?.description || event.excerpt;
+  const otherEvents = await getOtherEvents(locale, event.id);
 
   return (
     <article className="mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
@@ -154,6 +157,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           <PostRichText data={event.content} locale={locale as "en" | "bg"} />
         </div>
       )}
+
+      <RelatedLinks heading={t("moreEvents")} items={otherEvents} className="mt-16 border-t pt-12" />
     </article>
   );
 }
