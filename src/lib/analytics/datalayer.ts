@@ -50,6 +50,46 @@ export type AnalyticsEvent =
       cta_location: string
       link_url?: string
     }
+  | {
+      // First interaction with a lead form (once per form per page view).
+      // Compared with generate_lead, it shows how many visitors give up.
+      event: 'form_start'
+      form_name: 'consultation'
+      locale: string
+    }
+  | {
+      // Click on a phone, email, WhatsApp or Viber contact link. Sent by
+      // CtaClickTracker; links inside [data-share] are shares, not contacts.
+      // No address or number: only the method and the page it was on.
+      event: 'contact_click'
+      method: 'phone' | 'email' | 'whatsapp' | 'viber'
+      page_type: string
+    }
+  | {
+      // Click on a share option (GA4 recommended event).
+      event: 'share'
+      method: string
+      content_type: string
+      item_id: string
+    }
+  | {
+      // Job application sent. Not a lead: keep it out of Google Ads
+      // conversions, or Ads learns to bring job seekers.
+      event: 'job_application'
+      locale: string
+    }
+  | {
+      // Testimonial submitted. Not a lead either.
+      event: 'testimonial_submit'
+      locale: string
+    }
+  | {
+      // The 404 page was shown. page_referrer points at the broken link
+      // (an internal page, or an outside site linking to a dead URL).
+      event: 'page_not_found'
+      page_path: string
+      page_referrer: string
+    }
 
 const CONVERSIONS = new Set<AnalyticsEvent['event']>(['generate_lead', 'sign_up'])
 

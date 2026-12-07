@@ -2,7 +2,7 @@
 
 import { SubmitEvent, useState, useTransition } from 'react'
 import { CircleCheck } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { submitJobApplication } from '@/app/[locale]/(site)/careers/actions'
 import {
@@ -15,10 +15,12 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { track } from '@/lib/analytics/datalayer'
 import { cn } from '@/lib/utils'
 
 export default function JobApplicationForm() {
   const t = useTranslations('Careers.form')
+  const locale = useLocale()
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -32,6 +34,7 @@ export default function JobApplicationForm() {
       const result = await submitJobApplication(formData)
       if (result.success) {
         setSubmitted(true)
+        track({ event: 'job_application', locale })
       } else {
         setError(result.error)
       }

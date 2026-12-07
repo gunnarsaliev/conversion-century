@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, MousePointer2 } from "lucide-react";
-import React, { SubmitEvent, useState, useTransition } from "react";
+import React, { SubmitEvent, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "cn";
 
@@ -141,6 +141,14 @@ const BookADemo2ContactForm = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const started = useRef(false);
+
+  // form_start on the first field the visitor focuses, once per page view.
+  function handleFocus() {
+    if (started.current) return;
+    started.current = true;
+    track({ event: "form_start", form_name: "consultation", locale });
+  }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -174,6 +182,7 @@ const BookADemo2ContactForm = () => {
       <form
         className="grid grid-cols-2 gap-x-4 gap-y-5"
         onSubmit={handleSubmit}
+        onFocus={handleFocus}
       >
         <FormGroup className="col-span-2 sm:col-span-1">
           <Label htmlFor="consultation-full-name" className={labelClassName}>{t("fullName")}</Label>

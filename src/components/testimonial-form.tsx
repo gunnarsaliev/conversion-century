@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useState, useTransition } from "react";
 import { CheckCircle2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { submitTestimonial } from "@/app/[locale]/(site)/testimonials/actions";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { track } from "@/lib/analytics/datalayer";
 
 export type TestimonialClientOption = {
   value: string;
@@ -52,6 +53,7 @@ function useImagePreview() {
 
 export function TestimonialForm({ clients }: { clients: TestimonialClientOption[] }) {
   const t = useTranslations("TestimonialForm");
+  const locale = useLocale();
   const [clientType, setClientType] = useState<ClientType>("existing");
   const [client, setClient] = useState<TestimonialClientOption | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -75,6 +77,7 @@ export function TestimonialForm({ clients }: { clients: TestimonialClientOption[
       const result = await submitTestimonial(formData);
       if (result.success) {
         setSubmitted(true);
+        track({ event: "testimonial_submit", locale });
       } else {
         setError(result.error);
       }

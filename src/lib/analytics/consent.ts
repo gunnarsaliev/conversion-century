@@ -1,7 +1,7 @@
 // Google Consent Mode v2, driven by the cookie banner (vanilla-cookieconsent).
 //
 // 1. CONSENT_DEFAULT_SCRIPT runs inline in <head>, before GTM loads, and sets
-//    every storage type to denied. A returning visitor's saved choice (the
+//    every storage type to denied in the EEA/UK/CH and granted elsewhere. A returning visitor's saved choice (the
 //    banner's `cc_cookie`) is applied straight away, so tags on page load
 //    don't wait for the banner, which first fetches its texts from the CMS.
 // 2. When the visitor answers or later changes their choice, the banner calls
@@ -31,10 +31,27 @@ function consentState(accepted: string[]): ConsentState {
   return state
 }
 
-const DEFAULT = JSON.stringify({
+// Opt-in regions (EEA, UK, Switzerland): everything starts denied until the
+// visitor answers the banner. Everywhere else starts granted; the banner still
+// shows there, and refusing sends a denied update. A region-specific default
+// takes precedence over the general one, whichever is set first.
+const OPT_IN_REGIONS = [
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU',
+  'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO',
+  'SK', 'SI', 'ES', 'SE', 'GB', 'CH',
+]
+const ALL_CATEGORIES = Object.keys(TYPES)
+
+const DEFAULT_OPT_IN = JSON.stringify({
   ...consentState([]),
   security_storage: 'granted',
+  region: OPT_IN_REGIONS,
   // How long tags wait for the saved answer before firing as denied.
+  wait_for_update: 500,
+})
+const DEFAULT_ELSEWHERE = JSON.stringify({
+  ...consentState(ALL_CATEGORIES),
+  security_storage: 'granted',
   wait_for_update: 500,
 })
 const TYPES_JSON = JSON.stringify(TYPES)
@@ -44,8 +61,12 @@ const TYPES_JSON = JSON.stringify(TYPES)
 export const CONSENT_DEFAULT_SCRIPT = `
 window.dataLayer = window.dataLayer || [];
 window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-gtag('consent', 'default', ${DEFAULT});
+gtag('consent', 'default', ${DEFAULT_OPT_IN});
+gtag('consent', 'default', ${DEFAULT_ELSEWHERE});
 gtag('set', 'ads_data_redaction', true);
+// Without ad_storage, keep the ad click ID (gclid) in the URL across page
+// views instead of a cookie, so Google Ads conversions can still be credited.
+gtag('set', 'url_passthrough', true);
 try {
   var match = document.cookie.match(/(?:^|; )cc_cookie=([^;]*)/);
   if (match) {

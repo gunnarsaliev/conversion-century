@@ -1,11 +1,13 @@
 'use client'
 
+import { useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 
 // A client component so Link takes the locale from the provider; the
 // server Link would read it from the request, which not-found can't.
 import { Link } from '@/i18n/navigation'
 import { buttonVariants } from '@/components/ui/button'
+import { track } from '@/lib/analytics/datalayer'
 import { cn } from '@/lib/utils'
 
 // Rendered inside the site layout (navbar + footer) for notFound() calls and,
@@ -13,6 +15,15 @@ import { cn } from '@/lib/utils'
 // already started, so the status stays 200 and Next adds a noindex tag.
 export default function NotFound() {
   const t = useTranslations('NotFound')
+
+  // Report the dead URL and where the visitor came from, to find broken links.
+  useEffect(() => {
+    track({
+      event: 'page_not_found',
+      page_path: window.location.pathname,
+      page_referrer: document.referrer,
+    })
+  }, [])
 
   return (
     <div className="flex flex-col items-center py-24 text-center md:py-32">

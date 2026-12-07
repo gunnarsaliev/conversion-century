@@ -26,9 +26,10 @@ export function CookieBanner({
       categories: {
         necessary: { enabled: true, readOnly: true },
         preferences: {},
-        // Withdrawing statistics consent also deletes the Google Analytics cookies.
+        // Withdrawing consent also deletes the matching Google cookies
+        // (Analytics; Ads click and conversion cookies).
         analytics: { autoClear: { cookies: [{ name: /^_ga/ }] } },
-        marketing: {},
+        marketing: { autoClear: { cookies: [{ name: /^_gcl/ }] } },
       },
       guiOptions: { consentModal: { equalWeightButtons: true } },
       language: { default: locale, translations },

@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
+import { pageType, track } from "@/lib/analytics/datalayer";
 import { EXTERNAL_LINK_REL } from "@/lib/external-link";
 
 // Share options that work in every browser:
@@ -137,8 +138,15 @@ export function ShareButtons({
 
   useEffect(() => () => clearTimeout(resetTimer.current), []);
 
+  // GA4 `share`: which option, on what kind of page, for which page.
+  const trackShare = (method: string) => {
+    const path = window.location.pathname;
+    track({ event: "share", method, content_type: pageType(path), item_id: path });
+  };
+
   const copy = async () => {
     if (!(await copyText(url))) return;
+    trackShare("copy_link");
     setCopied(true);
     clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setCopied(false), 2000);
@@ -147,6 +155,7 @@ export function ShareButtons({
   const nativeShare = async () => {
     try {
       await navigator.share({ url, title });
+      trackShare("native");
     } catch (error) {
       // AbortError: the user closed the share sheet. Anything else (blocked
       // by policy, no targets): copy the link instead.
@@ -155,7 +164,9 @@ export function ShareButtons({
   };
 
   return (
-    <ul className={cn("flex flex-wrap gap-2", className)}>
+    // data-share: CtaClickTracker skips these mailto:/WhatsApp links, which
+    // are shares, not contacts.
+    <ul className={cn("flex flex-wrap gap-2", className)} data-share>
       {canNativeShare && (
         <li>
           <button
@@ -176,6 +187,7 @@ export function ShareButtons({
             className={itemClass}
             aria-label={t(key)}
             title={t(key)}
+            onClick={() => trackShare(key)}
             {...(newTab && { target: "_blank", rel: EXTERNAL_LINK_REL })}
           >
             <Icon className="size-4" aria-hidden="true" />
