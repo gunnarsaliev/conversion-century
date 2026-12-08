@@ -28,7 +28,8 @@ async function getServices(locale: string) {
   return payload.find({
     collection: "services",
     locale: locale as "en" | "bg",
-    where: translated,
+    // Local API bypasses access control, so hide drafts explicitly.
+    where: { ...translated, _status: { equals: "published" } },
     depth: 1,
     limit: 100,
     sort: "name",

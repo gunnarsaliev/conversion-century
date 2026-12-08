@@ -12,6 +12,7 @@ export interface RelatedItem {
   description?: string;
 }
 
+// All have drafts enabled.
 type RelatedCollection = "industries" | "services" | "solutions";
 
 // Three random docs from `collection` other than `excludeId`, for the
@@ -28,9 +29,9 @@ export async function getRelated(
   cmsCache(collection, "media");
   const payload = await getPayload({ config });
 
-  // Local API bypasses access control, so hide industry drafts explicitly.
+  // Local API bypasses access control, so hide drafts explicitly.
   const where: Where = { ...translated, id: { not_equals: excludeId } };
-  if (collection === "industries") where._status = { equals: "published" };
+  where._status = { equals: "published" };
 
   const { docs } = await payload.find({
     collection,
@@ -89,7 +90,10 @@ export async function getServiceCaseStudies(
 // A case study's services as related links.
 export function serviceLinks(services: unknown[] | null | undefined): RelatedItem[] {
   return (services ?? [])
-    .filter((service): service is Service => typeof service === "object" && service !== null)
+    .filter(
+      (service): service is Service =>
+        typeof service === "object" && service !== null && (service as Service)._status === "published",
+    )
     .map((service) => ({
       title: service.name,
       href: `/services/${service.slug ?? service.id}`,

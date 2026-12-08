@@ -46,8 +46,8 @@ const DETAIL_COLLECTIONS: Array<{
     basePath: '/events-and-media',
     where: published,
   },
-  { collection: 'services', basePath: '/services' },
-  { collection: 'solutions', basePath: '/solutions' },
+  { collection: 'services', basePath: '/services', where: published },
+  { collection: 'solutions', basePath: '/solutions', where: published },
   {
     collection: 'industries',
     basePath: '/industries',

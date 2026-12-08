@@ -27,9 +27,11 @@ type SolutionDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-const getSolution = cache((slug: string, locale: string) =>
-  findByLocalizedSlug("solutions", slug, locale),
-);
+// Local API bypasses access control, so hide drafts explicitly.
+const getSolution = cache(async (slug: string, locale: string) => {
+  const solution = await findByLocalizedSlug("solutions", slug, locale);
+  return solution?._status === "published" ? solution : null;
+});
 
 // Paragraph fields are stored as one textarea separated by blank lines.
 function splitParagraphs(text?: string | null) {

@@ -95,40 +95,69 @@ export const translated = { slug: { exists: true } } satisfies Where
 // solutions and industries by their English slug. `hiddenHrefs` are the ones
 // not translated into `locale`, which would 404 there; `localizedHrefs` maps
 // the rest to the slug they have in `locale`, so menus link straight to the
-// canonical URL. Cached across requests.
+// canonical URL. Drafts count as hidden too. Cached across requests.
+// A published doc as menus show it: its href and name in the locale.
+export interface MenuDoc {
+  href: string
+  name: string
+}
+export type MenuDocs = Record<
+  'services' | 'solutions' | 'industries',
+  Record<number, MenuDoc>
+>
+
 export async function menuLinks(locale: string) {
   'use cache'
   cmsCache('services', 'solutions', 'industries')
   const payload = await getPayload({ config })
+  // `nameField`: the field holding the doc's display name.
   const linked = [
-    { collection: 'services', basePath: '/services' },
-    { collection: 'solutions', basePath: '/solutions' },
-    { collection: 'industries', basePath: '/industries' },
+    { collection: 'services', basePath: '/services', nameField: 'name' },
+    { collection: 'solutions', basePath: '/solutions', nameField: 'name' },
+    { collection: 'industries', basePath: '/industries', nameField: 'title' },
   ] as const
 
+  type Localized = Partial<Record<string, string | null>> | null
+
   const entries = await Promise.all(
-    linked.map(async ({ collection, basePath }) => {
+    linked.map(async ({ collection, basePath, nameField }) => {
       const { docs } = await payload.find({
         collection,
         locale: 'all',
         depth: 0,
         pagination: false,
-        select: { slug: true },
+        select: { slug: true, _status: true, [nameField]: true },
       })
       return docs.flatMap((doc) => {
-        const slugs = doc.slug as unknown as Partial<Record<string, string>> | null
+        const slugs = doc.slug as unknown as Localized
         if (!slugs?.en) return []
-        const slug = slugs[locale]
-        return [{ href: `${basePath}/${slugs.en}`, localizedHref: slug ? `${basePath}/${slug}` : null }]
+        // Drafts are hidden like untranslated docs: their pages 404.
+        const slug = doc._status === 'published' ? slugs[locale] : undefined
+        const names = (doc as unknown as Record<string, Localized>)[nameField]
+        return [
+          {
+            collection,
+            id: doc.id,
+            href: `${basePath}/${slugs.en}`,
+            localizedHref: slug ? `${basePath}/${slug}` : null,
+            name: names?.[locale] || names?.en || '',
+          },
+        ]
       })
     }),
   )
 
   const hiddenHrefs: string[] = []
   const localizedHrefs: Record<string, string> = {}
-  for (const { href, localizedHref } of entries.flat()) {
+  // Per collection, doc id → its href and name in `locale`, for menus that
+  // link docs by id (navbar, footer): a slug or name edited in the CMS shows
+  // up there without a code change. Drafts and docs not translated into
+  // `locale` are left out.
+  const menuDocs: MenuDocs = { services: {}, solutions: {}, industries: {} }
+  for (const { collection, id, href, localizedHref, name } of entries.flat()) {
     if (!localizedHref) hiddenHrefs.push(href)
     else if (localizedHref !== href) localizedHrefs[href] = localizedHref
+    if (localizedHref) menuDocs[collection][id] = { href: localizedHref, name }
   }
-  return { hiddenHrefs, localizedHrefs }
+  return { hiddenHrefs, localizedHrefs, menuDocs }
 }

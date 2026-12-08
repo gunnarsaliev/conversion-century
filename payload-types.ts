@@ -726,6 +726,7 @@ export interface Service {
   };
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1286,6 +1287,7 @@ export interface Solution {
   };
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2766,6 +2768,7 @@ export interface ServicesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3184,6 +3187,7 @@ export interface SolutionsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4104,12 +4108,20 @@ export interface TaskSchedulePublish {
     locale?: string | null;
     doc?:
       | ({
+          relationTo: 'services';
+          value: number | Service;
+        } | null)
+      | ({
           relationTo: 'blog';
           value: number | Blog;
         } | null)
       | ({
           relationTo: 'industries';
           value: number | Industry;
+        } | null)
+      | ({
+          relationTo: 'solutions';
+          value: number | Solution;
         } | null)
       | ({
           relationTo: 'events';

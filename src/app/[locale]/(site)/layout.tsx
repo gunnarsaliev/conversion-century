@@ -73,7 +73,7 @@ export default async function FrontendLayout({
 
   setRequestLocale(locale)
 
-  const [navbarBlogPosts, links, year] = await Promise.all([
+  const [navbarBlogPosts, { menuDocs, localizedHrefs }, year] = await Promise.all([
     getNavbarBlogPosts(locale),
     menuLinks(locale),
     getCurrentYear(),
@@ -82,10 +82,14 @@ export default async function FrontendLayout({
   return (
     <div className="relative isolate w-full min-w-0 overflow-x-clip">
       <BackgroundPattern27 />
-      <Navbar3 blogPosts={navbarBlogPosts} {...links} />
+      <Navbar3
+        blogPosts={navbarBlogPosts}
+        menuDocs={menuDocs}
+        localizedHrefs={localizedHrefs}
+      />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <main>{children}</main>
-        <Footer3 {...links} year={year} />
+        <Footer3 menuDocs={menuDocs} year={year} />
       </div>
       <Analytics />
     </div>

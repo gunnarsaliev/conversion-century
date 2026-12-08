@@ -36,6 +36,7 @@ import {
   Users,
   Wrench,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -57,43 +58,62 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 import { CmsImage } from "@/components/cms-image";
+import { MENU_DOCS } from "@/lib/menu-docs";
+import type { MenuDoc, MenuDocs } from "@/utilities/findByLocalizedSlug";
 
 const loadMotionFeatures = () =>
   import("@/lib/motion-features").then((mod) => mod.default);
 
-// Menu text lives in the `Navbar` messages: `<group>.items.<key>` (and
-// `.description` for services, shown in the mobile menu).
-const platformFeatures = [
-  { key: "ongoingSeoManagement", href: "/services/ongoing-seo-management", icon: TrendingUp },
-  { key: "aiSearchOptimization", href: "/services/ai-search-optimization", icon: Bot },
-  { key: "seoAudit", href: "/services/seo-audit", icon: FileSearch },
-  { key: "internationalSeo", href: "/services/international-seo", icon: Globe2 },
-  { key: "localSeo", href: "/services/local-seo", icon: MapPin },
-  { key: "technicalSeo", href: "/services/technical-seo", icon: Wrench },
-  { key: "contentStrategy", href: "/services/content-strategy-and-copywriting", icon: PenTool },
-  { key: "linkBuilding", href: "/services/link-building-and-digital-pr", icon: Link2 },
-  { key: "organicSearchTraining", href: "/services/organic-search-training", icon: GraduationCap },
-] as const;
+// Services, solutions and industries link by CMS document id: their link
+// and name come from the CMS at render time (`menuDocs`), so edits there show
+// up here, and drafts and untranslated docs are left out. Keys pick the icon
+// and, for services, the mobile-menu description in the `Navbar` messages
+// (`services.descriptions.<key>`). Other menu text lives in the `Navbar`
+// messages: `<group>.items.<key>`.
+const SERVICE_ICONS = {
+  ongoingSeoManagement: TrendingUp,
+  aiSearchOptimization: Bot,
+  seoAudit: FileSearch,
+  internationalSeo: Globe2,
+  localSeo: MapPin,
+  technicalSeo: Wrench,
+  contentStrategy: PenTool,
+  linkBuilding: Link2,
+  organicSearchTraining: GraduationCap,
+} satisfies Record<(typeof MENU_DOCS.services)[number]["key"], LucideIcon>;
 
-const solutions = [
-  { key: "growOrganicRevenue", href: "/solutions/grow-organic-revenue", icon: TrendingUp },
-  { key: "enterNewMarkets", href: "/solutions/enter-new-markets", icon: Compass },
-  { key: "recoverLostTraffic", href: "/solutions/recover-lost-traffic", icon: TrendingDown },
-  { key: "migrateWithoutLosingSeo", href: "/solutions/migrate-without-losing-seo", icon: Map },
-  { key: "improveVisibilityInAi", href: "/solutions/improve-visibility-in-ai", icon: Bot },
-  { key: "outsourcedSeoDepartment", href: "/solutions/build-an-outsourced-seo-department", icon: Users },
-  { key: "reduceAdDependence", href: "/solutions/reduce-dependence-on-ads", icon: Rocket },
-  { key: "launchSeoReadyWebsite", href: "/solutions/launch-an-seo-ready-website", icon: Search },
-] as const;
+const SOLUTION_ICONS = {
+  growOrganicRevenue: TrendingUp,
+  enterNewMarkets: Compass,
+  recoverLostTraffic: TrendingDown,
+  migrateWithoutLosingSeo: Map,
+  improveVisibilityInAi: Bot,
+  outsourcedSeoDepartment: Users,
+  reduceAdDependence: Rocket,
+  launchSeoReadyWebsite: Search,
+} satisfies Record<(typeof MENU_DOCS.solutions)[number]["key"], LucideIcon>;
 
-const industries = [
-  { key: "b2b", href: "/industries/b2b", icon: Handshake },
-  { key: "ecommerce", href: "/industries/ecommerce", icon: ShoppingCart },
-  { key: "professionalServices", href: "/industries/professional-services", icon: Briefcase },
-  { key: "financialSector", href: "/industries/financial-sector", icon: Landmark },
-  { key: "realEstate", href: "/industries/real-estate", icon: Building2 },
-  { key: "healthcare", href: "/industries/healthcare", icon: HeartPulse },
-] as const;
+const INDUSTRY_ICONS = {
+  b2b: Handshake,
+  ecommerce: ShoppingCart,
+  professionalServices: Briefcase,
+  financialSector: Landmark,
+  realEstate: Building2,
+  healthcare: HeartPulse,
+} satisfies Record<(typeof MENU_DOCS.industries)[number]["key"], LucideIcon>;
+
+const platformFeatures = MENU_DOCS.services.map((doc) => ({
+  ...doc,
+  icon: SERVICE_ICONS[doc.key],
+}));
+const solutions = MENU_DOCS.solutions.map((doc) => ({
+  ...doc,
+  icon: SOLUTION_ICONS[doc.key],
+}));
+const industries = MENU_DOCS.industries.map((doc) => ({
+  ...doc,
+  icon: INDUSTRY_ICONS[doc.key],
+}));
 
 const documentationLinks = [
   { key: "clients", href: "/clients", icon: Users },
@@ -137,8 +157,9 @@ interface NavbarBlogPost {
 
 interface Navbar3Props {
   blogPosts?: NavbarBlogPost[];
-  // Menu hrefs whose page isn't translated into the current locale.
-  hiddenHrefs?: string[];
+  // Per collection, doc id → its href and name in the current locale. Docs
+  // missing here (drafts, untranslated) are hidden.
+  menuDocs?: MenuDocs;
   // English href → href with the slug it has in the current locale.
   localizedHrefs?: Record<string, string>;
   className?: string;
@@ -171,15 +192,23 @@ const mobileMenuPanelClassName =
 
 const Navbar3 = ({
   blogPosts: blogPostsProp,
-  hiddenHrefs = [],
+  menuDocs = { services: {}, solutions: {}, industries: {} },
   localizedHrefs = {},
   className,
 }: Navbar3Props) => {
   const blogPosts = blogPostsProp ?? defaultBlogPosts;
-  const isShown = (item: { href: string }) => !hiddenHrefs.includes(item.href);
-  const shownFeatures = platformFeatures.filter(isShown);
-  const shownSolutions = solutions.filter(isShown);
-  const shownIndustries = industries.filter(isShown);
+  // Menu items with a published, translated doc, with its href and name.
+  const shown = <T extends { id: number }>(
+    items: readonly T[],
+    docs: Record<number, MenuDoc>,
+  ) =>
+    items.flatMap((item) => {
+      const doc = docs[item.id];
+      return doc ? [{ ...item, ...doc }] : [];
+    });
+  const shownFeatures = shown(platformFeatures, menuDocs.services);
+  const shownSolutions = shown(solutions, menuDocs.solutions);
+  const shownIndustries = shown(industries, menuDocs.industries);
   const t = useTranslations("Navbar");
   const locale = useLocale();
   // NavigationMenuLink and the mobile menu render plain <a>s, so add the
@@ -295,7 +324,7 @@ const Navbar3 = ({
                           <feature.icon className="size-3.5 text-foreground" />
                         </div>
                         <div className="text-sm font-medium text-foreground">
-                          {t(`services.items.${feature.key}`)}
+                          {feature.name}
                         </div>
                       </NavigationMenuLink>
                     ))}
@@ -323,7 +352,7 @@ const Navbar3 = ({
                           <solution.icon className="size-3.5 text-foreground" />
                         </div>
                         <div className="text-sm font-medium text-foreground">
-                          {t(`solutions.items.${solution.key}`)}
+                          {solution.name}
                         </div>
                       </NavigationMenuLink>
                     ))}
@@ -351,7 +380,7 @@ const Navbar3 = ({
                           <industry.icon className="size-3.5 text-foreground" />
                         </div>
                         <div className="text-sm font-medium text-foreground">
-                          {t(`industries.items.${industry.key}`)}
+                          {industry.name}
                         </div>
                       </NavigationMenuLink>
                     ))}
@@ -589,7 +618,7 @@ const Navbar3 = ({
                                   </div>
                                   <div>
                                     <div className="mb-1.5 text-base">
-                                      {t(`services.items.${feature.key}`)}
+                                      {feature.name}
                                     </div>
                                     <div className="text-sm font-normal text-muted-foreground">
                                       {t(`services.descriptions.${feature.key}`)}
@@ -620,7 +649,7 @@ const Navbar3 = ({
                                     <solution.icon className="size-6" />
                                   </div>
                                   <div className="text-base">
-                                    {t(`solutions.items.${solution.key}`)}
+                                    {solution.name}
                                   </div>
                                 </a>
                               ))}
@@ -654,7 +683,7 @@ const Navbar3 = ({
                                     <industry.icon className="size-6" />
                                   </div>
                                   <div className="text-base">
-                                    {t(`industries.items.${industry.key}`)}
+                                    {industry.name}
                                   </div>
                                 </a>
                               ))}

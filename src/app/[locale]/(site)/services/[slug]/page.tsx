@@ -34,9 +34,11 @@ type ServiceDetailPageProps = {
 
 type ListItem = { text: string; id?: string | null };
 
-const getService = cache((slug: string, locale: string) =>
-  findByLocalizedSlug("services", slug, locale),
-);
+// Local API bypasses access control, so hide drafts explicitly.
+const getService = cache(async (slug: string, locale: string) => {
+  const service = await findByLocalizedSlug("services", slug, locale);
+  return service?._status === "published" ? service : null;
+});
 
 // Paragraph fields are stored as one textarea separated by blank lines.
 function splitParagraphs(text?: string | null) {

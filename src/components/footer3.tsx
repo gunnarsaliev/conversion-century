@@ -12,47 +12,16 @@ import { FooterLanguageSwitcher } from "@/components/footer-language-switcher";
 import { PartnerBadges } from "@/components/partner-badges";
 import { ContactDetails } from "@/components/contact-details";
 import { SeoCta } from "./cta-seo";
+import { MENU_DOCS } from "@/lib/menu-docs";
+import type { MenuDocs } from "@/utilities/findByLocalizedSlug";
 
-// Link text lives in the `Footer` messages, keyed by section and link.
+// Services, solutions and industries list the CMS docs in MENU_DOCS, with
+// the link and name each has in the current locale (`menuDocs`); drafts and
+// untranslated docs are left out. Other link text lives in the `Footer`
+// messages, keyed by section and link.
+const docSections = ["services", "solutions", "industries"] as const;
+
 const sections = [
-  {
-    key: "services",
-    links: [
-      { key: "ongoingSeoManagement", href: "/services/ongoing-seo-management" },
-      { key: "aiSearchOptimization", href: "/services/ai-search-optimization" },
-      { key: "seoAudit", href: "/services/seo-audit" },
-      { key: "internationalSeo", href: "/services/international-seo" },
-      { key: "localSeo", href: "/services/local-seo" },
-      { key: "technicalSeo", href: "/services/technical-seo" },
-      { key: "contentStrategy", href: "/services/content-strategy-and-copywriting" },
-      { key: "linkBuilding", href: "/services/link-building-and-digital-pr" },
-      { key: "organicSearchTraining", href: "/services/organic-search-training" },
-    ],
-  },
-  {
-    key: "solutions",
-    links: [
-      { key: "growOrganicRevenue", href: "/solutions/grow-organic-revenue" },
-      { key: "enterNewMarkets", href: "/solutions/enter-new-markets" },
-      { key: "recoverLostTraffic", href: "/solutions/recover-lost-traffic" },
-      { key: "migrateWithoutLosingSeo", href: "/solutions/migrate-without-losing-seo" },
-      { key: "improveVisibilityInAi", href: "/solutions/improve-visibility-in-ai" },
-      { key: "outsourcedSeoDepartment", href: "/solutions/build-an-outsourced-seo-department" },
-      { key: "reduceAdDependence", href: "/solutions/reduce-dependence-on-ads" },
-      { key: "launchSeoReadyWebsite", href: "/solutions/launch-an-seo-ready-website" },
-    ],
-  },
-  {
-    key: "industries",
-    links: [
-      { key: "b2b", href: "/industries/b2b" },
-      { key: "ecommerce", href: "/industries/ecommerce" },
-      { key: "professionalServices", href: "/industries/professional-services" },
-      { key: "financialSector", href: "/industries/financial-sector" },
-      { key: "realEstate", href: "/industries/real-estate" },
-      { key: "healthcare", href: "/industries/healthcare" },
-    ],
-  },
   {
     key: "proof",
     links: [
@@ -84,10 +53,8 @@ interface Footer3Props {
     alt: string;
     title: string;
   };
-  // Link hrefs whose page isn't translated into the current locale.
-  hiddenHrefs?: string[];
-  // English href → href with the slug it has in the current locale.
-  localizedHrefs?: Record<string, string>;
+  // Per collection, doc id → its href and name in the current locale.
+  menuDocs?: MenuDocs;
   // Passed in rather than read here: the footer is part of the prerendered
   // shell, which can't read the clock (see the site layout).
   year: number;
@@ -100,8 +67,7 @@ const Footer3 = ({
     alt: "Conversion Century",
     title: "Conversion Century",
   },
-  hiddenHrefs = [],
-  localizedHrefs = {},
+  menuDocs = { services: {}, solutions: {}, industries: {} },
   year,
   className,
 }: Footer3Props) => {
@@ -127,18 +93,32 @@ const Footer3 = ({
             />
           </Logo>
           <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {docSections.map((section) => (
+              <div key={section}>
+                <p className="mb-4 font-bold">{t(`${section}.title`)}</p>
+                <ul className="space-y-4 text-muted-foreground">
+                  {MENU_DOCS[section].flatMap(({ id }) => {
+                    const doc = menuDocs[section][id];
+                    if (!doc) return [];
+                    return [
+                      <li key={id} className="font-medium hover:text-primary">
+                        <Link href={doc.href}>{doc.name}</Link>
+                      </li>,
+                    ];
+                  })}
+                </ul>
+              </div>
+            ))}
             {sections.map((section) => (
               <div key={section.key}>
                 <p className="mb-4 font-bold">{t(`${section.key}.title`)}</p>
                 <ul className="space-y-4 text-muted-foreground">
-                  {section.links
-                    .filter((link) => !hiddenHrefs.includes(link.href))
-                    .map((link) => (
+                  {section.links.map((link) => (
                     <li
                       key={link.key}
                       className="font-medium hover:text-primary"
                     >
-                      <Link href={localizedHrefs[link.href] ?? link.href}>
+                      <Link href={link.href}>
                         {t(`${section.key}.links.${link.key}`)}
                       </Link>
                     </li>

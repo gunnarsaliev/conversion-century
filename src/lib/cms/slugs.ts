@@ -16,7 +16,7 @@ type SluggedCollection =
 
 // Collections with drafts enabled; the local API bypasses access control,
 // so drafts are filtered out explicitly.
-const WITH_DRAFTS = new Set<SluggedCollection>(["blog", "events", "industries"]);
+const WITH_DRAFTS = new Set<SluggedCollection>(["blog", "events", "industries", "services", "solutions"]);
 
 // Slugs of the docs published in `locale`, for a detail route's
 // generateStaticParams. Cached across requests.

@@ -20,12 +20,30 @@ export const Services: CollectionConfig = {
   admin: {
     ...adminOnlyCollection.admin,
     useAsTitle: 'name',
-    defaultColumns: ['name', 'slug', 'updatedAt'],
+    defaultColumns: ['name', 'slug', '_status', 'updatedAt'],
   },
   access: {
     ...adminOnlyCollection.access,
-    // Services are shown on the public website.
-    read: () => true,
+    // Services are shown on the public website. Logged-in users (editors/
+    // admins) see every version, including drafts; logged-out visitors only
+    // see published services.
+    read: ({ req }) => {
+      if (req.user) return true
+      return {
+        _status: {
+          equals: 'published',
+        },
+      }
+    },
+  },
+  versions: {
+    drafts: {
+      autosave: {
+        interval: 1500,
+      },
+      schedulePublish: true,
+    },
+    maxPerDoc: 50,
   },
   fields: [
     {

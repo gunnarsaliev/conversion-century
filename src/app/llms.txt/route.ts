@@ -25,7 +25,7 @@ async function getEntries() {
     payload.find({
       collection: 'services',
       locale: 'en',
-      where: translated,
+      where: published,
       depth: 0,
       pagination: false,
       sort: 'name',
@@ -34,7 +34,7 @@ async function getEntries() {
     payload.find({
       collection: 'solutions',
       locale: 'en',
-      where: translated,
+      where: published,
       depth: 0,
       pagination: false,
       sort: 'name',
