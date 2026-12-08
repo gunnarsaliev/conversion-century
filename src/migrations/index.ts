@@ -39,6 +39,7 @@ import * as migration_20261204_095905_task_subtasks from './20261204_095905_task
 import * as migration_20261204_110145_mcp_tasks from './20261204_110145_mcp_tasks';
 import * as migration_20261208_145930_services_drafts from './20261208_145930_services_drafts';
 import * as migration_20261208_151543_solutions_drafts from './20261208_151543_solutions_drafts';
+import * as migration_20261208_155828_blog_categories_v2 from './20261208_155828_blog_categories_v2';
 import * as migration_20261208_160000_services_versions_backfill from './20261208_160000_services_versions_backfill';
 
 export const migrations = [
@@ -246,6 +247,11 @@ export const migrations = [
     up: migration_20261208_151543_solutions_drafts.up,
     down: migration_20261208_151543_solutions_drafts.down,
     name: '20261208_151543_solutions_drafts',
+  },
+  {
+    up: migration_20261208_155828_blog_categories_v2.up,
+    down: migration_20261208_155828_blog_categories_v2.down,
+    name: '20261208_155828_blog_categories_v2',
   },
   {
     up: migration_20261208_160000_services_versions_backfill.up,

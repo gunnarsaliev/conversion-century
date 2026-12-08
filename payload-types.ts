@@ -893,14 +893,13 @@ export interface Blog {
   author?: (number | null) | User;
   categories?:
     | (
-        | 'web-development'
-        | 'seo-performance'
-        | 'content-optimization'
-        | 'blogging'
-        | 'seo-consulting'
-        | 'keyword-research'
+        | 'seo-strategy'
+        | 'technical-seo'
+        | 'content-marketing'
         | 'link-building'
-        | 'checklists'
+        | 'seo-tools-analytics'
+        | 'ai-search'
+        | 'industries'
       )[]
     | null;
   publishedAt?: string | null;

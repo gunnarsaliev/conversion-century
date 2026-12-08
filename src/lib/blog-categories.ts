@@ -2,14 +2,13 @@
 // the site. Labels here are the English admin labels; the public site uses
 // the `BlogCategories` messages instead. Order is the order shown on /blog.
 export const BLOG_CATEGORY_LABELS = {
-  'web-development': 'Web development',
-  'seo-performance': 'SEO performance',
-  'content-optimization': 'Content optimization',
-  blogging: 'Blogging',
-  'seo-consulting': 'SEO consulting',
-  'keyword-research': 'Keyword research',
-  'link-building': 'Link building',
-  checklists: 'Checklists',
+  'seo-strategy': 'SEO Strategy and Services',
+  'technical-seo': 'Technical SEO',
+  'content-marketing': 'Content Marketing',
+  'link-building': 'Link Building & Digital PR',
+  'seo-tools-analytics': 'SEO Tools & Analytics',
+  'ai-search': 'AI Search',
+  industries: 'Industries',
 } as const
 
 export type BlogCategory = keyof typeof BLOG_CATEGORY_LABELS

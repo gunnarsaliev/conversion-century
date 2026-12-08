@@ -949,26 +949,24 @@
     "descriptionNoTitle": "Read articles and practical SEO advice from {name} at Conversion Century: technical SEO, content, link building and AI search."
   },
   "BlogCategories": {
-    "web-development": "Web development",
-    "seo-performance": "SEO performance",
-    "content-optimization": "Content optimization",
-    "blogging": "Blogging",
-    "seo-consulting": "SEO consulting",
-    "keyword-research": "Keyword research",
-    "link-building": "Link building",
-    "checklists": "Checklists",
+    "seo-strategy": "SEO Strategy and Services",
+    "technical-seo": "Technical SEO",
+    "content-marketing": "Content Marketing",
+    "link-building": "Link Building & Digital PR",
+    "seo-tools-analytics": "SEO Tools & Analytics",
+    "ai-search": "AI Search",
+    "industries": "Industries",
     "all": "All",
     "filterLabel": "Filter posts by category"
   },
   "BlogCategoryDescriptions": {
-    "web-development": "How to build fast, crawlable websites that search engines and visitors love.",
-    "seo-performance": "Tactics and insights to improve your rankings, traffic and conversions from search.",
-    "content-optimization": "How to plan, write and refine content that ranks and converts.",
-    "blogging": "Tips for running a business blog that attracts and keeps the right readers.",
-    "seo-consulting": "Expert advice on choosing, planning and getting results from SEO services.",
-    "keyword-research": "How to find the search terms your customers use and turn them into a content plan.",
-    "link-building": "Strategies for earning quality backlinks that build your website's authority.",
-    "checklists": "Step-by-step SEO checklists to audit and improve your website."
+    "seo-strategy": "How to plan an SEO strategy, set budgets and choose the right SEO services and partners.",
+    "technical-seo": "How to fix crawlability, speed, site structure and migrations so search engines can index your site.",
+    "content-marketing": "How to research, plan, write and distribute content that ranks and converts.",
+    "link-building": "Strategies for earning quality backlinks and press coverage that build your website's authority.",
+    "seo-tools-analytics": "The tools, metrics and reports to track SEO performance from rankings to revenue.",
+    "ai-search": "How to get your brand found in ChatGPT, Google AI Overviews and other AI search tools.",
+    "industries": "SEO advice for specific industries, from ecommerce and SaaS to iGaming."
   },
   "NotFound": {
     "title": "Page not found",
