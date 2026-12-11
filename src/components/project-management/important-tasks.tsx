@@ -105,7 +105,7 @@ export function ImportantTasks({
   );
 
   return (
-    <div className="-m-3 min-h-[calc(100svh-3.5rem)] bg-white p-4 sm:-m-4 sm:p-6 md:-m-6 md:p-8 lg:min-h-[calc(100svh-4.5rem-2px)] dark:bg-background">
+    <div className="-m-3 min-h-[calc(100svh-var(--dashboard-bar))] bg-white p-4 sm:-m-4 sm:p-6 md:-m-6 md:p-8 dark:bg-background">
       <div className="mx-auto max-w-3xl">
         <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">

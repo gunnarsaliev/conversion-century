@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import * as React from "react";
 
 // Dashboard routes navigate client-side; anything else (Payload's /admin)
@@ -16,4 +17,7 @@ const useModKey = () =>
     () => "⌘",
   );
 
-export { isAppRoute, useModKey };
+// The dashboard home (AI search), keeping the current locale prefix if any.
+const useDashboardHome = () => usePathname().replace(/\/dashboard(\/.*)?$/, "/dashboard");
+
+export { isAppRoute, useDashboardHome, useModKey };

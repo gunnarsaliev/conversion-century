@@ -7,7 +7,8 @@ import config from "@payload-config";
 
 import { DashboardLayout } from "@/components/dashboard16-layout";
 import { DashboardSkeleton } from "@/components/skeletons";
-import type { UserData } from "@/components/dashboard16-layout";
+import type { SidebarClient } from "@/components/dashboard/sidebar-clients";
+import type { UserData } from "@/components/dashboard/user-menu";
 import { getClientFormOptions } from "@/lib/client-form-options";
 import type { ClientFormOptions } from "@/lib/client-form-schema";
 import { getNotificationsForUser, type NotificationFeed } from "@/lib/notifications";
@@ -52,9 +53,10 @@ async function DashboardWithUser({
   let sidebarUser: UserData | undefined;
   let notifications: NotificationFeed | undefined;
   let formOptions: ClientFormOptions | undefined;
+  let clients: SidebarClient[] = [];
 
   if (user) {
-    const [fullUser, feed, options] = await Promise.all([
+    const [fullUser, feed, options, activeClients] = await Promise.all([
       payload
         .findByID({
           collection: "users",
@@ -63,12 +65,29 @@ async function DashboardWithUser({
         })
         .catch(() => null),
       getNotificationsForUser(payload, user.id).catch(() => undefined),
-      // For the top bar's "+" create drawer. Cached per request, so pages
+      // For the account menu's create drawer. Cached per request, so pages
       // that also load it don't query twice.
       getClientFormOptions().catch(() => undefined),
+      // The sidebar's client list: every current client, last changed first.
+      payload
+        .find({
+          collection: "clients",
+          where: { status: { equals: "active" } },
+          select: { companyName: true, logo: true },
+          sort: "-updatedAt",
+          depth: 1,
+          joins: false,
+          pagination: false,
+        })
+        .catch(() => null),
     ]);
     notifications = feed;
     formOptions = options;
+    clients = (activeClients?.docs ?? []).map((client) => ({
+      id: client.id,
+      name: client.companyName,
+      logoUrl: client.logo && typeof client.logo === "object" ? (client.logo.url ?? null) : null,
+    }));
 
     const avatar =
       fullUser?.profileImage && typeof fullUser.profileImage === "object"
@@ -92,6 +111,7 @@ async function DashboardWithUser({
         <DashboardLayout
           user={sidebarUser}
           isAdmin={isAdminOrEditor(user)}
+          clients={clients}
           notifications={notifications}
           formOptions={formOptions}
           defaultSidebarOpen={sidebarState !== "false"}

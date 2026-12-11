@@ -1,12 +1,12 @@
 "use client";
 
-import { LogOut, Palette, User } from "lucide-react";
-import Image from "next/image";
+import { CircleHelp, LogOut, Palette, User, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { CreateMenuItems } from "@/components/dashboard/create-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -17,11 +17,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import type { UserData } from "@/components/dashboard16-layout";
+import type { ClientStatus } from "@/lib/client-status";
+
+type UserData = {
+  name: string;
+  email: string;
+  avatar: string;
+};
 
 // ---------------------------------------------------------------------------
-// Account menu — avatar button in the top bar
+// Account menu — bottom of the sidebar
 // ---------------------------------------------------------------------------
 
 const initials = (name: string) =>
@@ -41,20 +48,14 @@ const UserAvatar = ({ user, round = false }: { user: UserData; round?: boolean }
   </Avatar>
 );
 
-// The trigger is a pill pairing the workspace logo with the user's avatar.
-// On mobile the logo is dropped to save room, and the top bar passes its
-// icon actions in as `mobileItems` (shown only below md).
+// Last row of the sidebar: avatar and name. The menu also holds the actions
+// that have no row of their own: create, invite and help.
 const UserMenu = ({
   user,
-  logoSrc,
-  mobileItems,
-  showDot = false,
+  onCreate,
 }: {
   user: UserData;
-  logoSrc?: string;
-  mobileItems?: React.ReactNode;
-  /** Unread-notifications dot on the avatar (mobile, where the bell is hidden). */
-  showDot?: boolean;
+  onCreate: (status: ClientStatus) => void;
 }) => {
   const t = useTranslations("Nav.user");
   const tTopBar = useTranslations("TopBar");
@@ -78,20 +79,17 @@ const UserMenu = ({
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={tTopBar("account", { name: user.name })}
-        className="relative flex items-center gap-1.5 rounded-full border border-sidebar-border bg-background py-0.5 pr-0.5 pl-1.5 shadow-xs outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring data-popup-open:bg-sidebar-accent motion-reduce:transition-none dark:bg-sidebar-accent/60"
-      >
-        {logoSrc ? (
-          <Image src={logoSrc} alt="" width={20} height={20} className="hidden size-5 md:block" />
-        ) : null}
-        <UserAvatar user={user} round />
-        {showDot ? (
-          <span
-            aria-hidden="true"
-            className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-destructive ring-2 ring-sidebar md:hidden"
+        render={
+          <SidebarMenuButton
+            size="lg"
+            className="h-11 gap-2.5 rounded-lg px-2 data-popup-open:bg-sidebar-accent"
           />
-        ) : null}
+        }
+      >
+        <UserAvatar user={user} round />
+        <span className="min-w-0 truncate font-medium">{user.name}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="min-w-60 rounded-lg" side="bottom" align="end" sideOffset={8}>
+      <DropdownMenuContent className="min-w-60 rounded-lg" side="top" align="start" sideOffset={8}>
         <DropdownMenuGroup>
           <DropdownMenuLabel className="p-0 font-normal">
             <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
@@ -104,12 +102,20 @@ const UserMenu = ({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        {mobileItems ? (
-          <>
-            <DropdownMenuGroup className="md:hidden">{mobileItems}</DropdownMenuGroup>
-            <DropdownMenuSeparator className="md:hidden" />
-          </>
-        ) : null}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{tTopBar("create")}</DropdownMenuLabel>
+          <CreateMenuItems onCreate={onCreate} />
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link href="/dashboard/team" />}>
+          <UserPlus className="size-4" aria-hidden="true" />
+          {tTopBar("invite")}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/docs/getting-started" />}>
+          <CircleHelp className="size-4" aria-hidden="true" />
+          {tTopBar("help")}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/dashboard/settings" />}>
           <User className="size-4" aria-hidden="true" />
           {t("profile")}
@@ -129,3 +135,4 @@ const UserMenu = ({
 };
 
 export { UserMenu };
+export type { UserData };

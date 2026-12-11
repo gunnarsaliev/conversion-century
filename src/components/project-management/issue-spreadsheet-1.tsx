@@ -480,7 +480,7 @@ export function ProjectManagementIssueSpreadsheet1({
   return (
     <>
       {/* Full-bleed: cancels #dashboard-main's padding and fills the white panel. */}
-      <div className="bg-white dark:bg-background -m-3 flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden sm:-m-4 md:-m-6 lg:h-[calc(100svh-4.5rem-2px)]">
+      <div className="bg-white dark:bg-background -m-3 flex h-[calc(100svh-var(--dashboard-bar))] flex-col overflow-hidden sm:-m-4 md:-m-6">
         {!embedded ? (
           <ProjectHeader
             view={view}

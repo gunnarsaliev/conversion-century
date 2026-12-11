@@ -4,13 +4,13 @@ import Markdoc, { type Config, type Node } from "@markdoc/markdoc";
 import { activeTurn, openInteractions } from "eve/events";
 import { useEveAgent } from "eve/react";
 import {
+  ArrowLeft,
   Check,
   CircleX,
   Copy,
   Database,
   Loader2,
-  MessageSquareText,
-  RotateCcw,
+  MoreHorizontal,
   Search,
   ShieldCheck,
 } from "lucide-react";
@@ -28,13 +28,12 @@ import {
   OfferCreatedCard,
   TaskCreatedCard,
 } from "@/components/dashboard/ai-search-cards";
+import { ChatMenu } from "@/components/dashboard/chat-menu";
 import { toast } from "sonner";
 
 import {
   AiChatComposer,
-  AiChatComposerAction,
   AiChatComposerEditor,
-  AiChatComposerRail,
   AiChatComposerSubmit,
   AiChatComposerToolbar,
   AiChatComposerToolbarGroup,
@@ -57,7 +56,7 @@ import {
 import { ModelPicker, readAgentModel } from "@/components/ai-chat/model-picker";
 import { Button } from "@/components/ui/button";
 import { createChat, getChat, saveChat, type SavedChat } from "@/lib/ai-chat-actions";
-import { notifyChatsChanged } from "@/lib/ai-chat-events";
+import { AI_CHAT_RENAMED, notifyChatsChanged, type ChatRenamed } from "@/lib/ai-chat-events";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -98,7 +97,7 @@ const Markdown = ({ text }: { text: string }) => {
     [text],
   );
   return (
-    <div className="prose prose-sm max-w-none dark:prose-invert prose-a:text-primary-700 prose-a:underline-offset-2 dark:prose-a:text-primary-300 prose-table:text-sm">
+    <div className="prose max-w-none dark:prose-invert prose-a:text-primary-700 prose-a:underline-offset-2 dark:prose-a:text-primary-300 prose-table:text-sm prose-headings:font-semibold [&>*>:first-child]:mt-0 [&>*>:last-child]:mb-0">
       {content}
     </div>
   );
@@ -123,44 +122,23 @@ const ShaderOrb = () => {
   );
 };
 
-// The assistant's avatar beside each reply (application-shell21's round slot).
-// The Conversion Century mark from src/app/icon.svg, inlined.
-const BrandMark = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 54.81 78.65" className={className} aria-hidden="true">
-    <polygon fill="#f5b51a" points="31.93,72.02 22.88,72.02 21.82,66.55 32.98,66.55" />
-    <path
-      fill="#f5b51a"
-      d="M35.23,9.51C33.11,6.3,30.53,3.13,27.4,0c-3.13,3.13-5.71,6.3-7.83,9.51H35.23z"
-    />
-    <path
-      fill="#3cb486"
-      d="M36.8,12.05H18.01c-4.58,7.9-6.45,16.08-6.45,24.67c0,13.03,9.77,27.29,9.77,27.29h6.07h6.07c0,0,9.77-14.26,9.77-27.29C43.25,28.13,41.38,19.94,36.8,12.05z M27.4,35.86c-3.43,0-6.22-2.78-6.22-6.22s2.78-6.22,6.22-6.22s6.22,2.78,6.22,6.22S30.84,35.86,27.4,35.86z"
-    />
-    <path
-      fill="#f5b51a"
-      d="M11.17,50.55C4.4,55.38,0,63.15,0,71.91c0,2.33,0.31,4.59,0.9,6.74c3.42-6.79,9.38-12.08,16.63-14.64C15.87,61.26,13.15,56.32,11.17,50.55z"
-    />
-    <path
-      fill="#f5b51a"
-      d="M43.63,50.55c-1.98,5.77-4.7,10.71-6.36,13.46c7.25,2.56,13.21,7.85,16.63,14.64c0.58-2.15,0.9-4.41,0.9-6.74C54.81,63.15,50.41,55.38,43.63,50.55z"
-    />
-  </svg>
-);
-
-// Fills the dashboard panel's scroll area (100svh minus the 3.5rem top bar,
-// the main padding p-3/sm:p-4/md:p-6 and, from lg, the panel's p-2 inset and
-// border) so the composer can sit at the bottom.
+// Fills the dashboard panel's scroll area (100svh minus the phone's top bar and
+// the main padding p-3/sm:p-4/md:p-6) so the composer can sit at the bottom.
 const PANEL_HEIGHT = cn(
-  "min-h-[calc(100svh-3.5rem-1.5rem)] sm:min-h-[calc(100svh-3.5rem-2rem)]",
-  "md:min-h-[calc(100svh-3.5rem-3rem)] lg:min-h-[calc(100svh-3.5rem-4rem-2px)]",
+  "min-h-[calc(100svh-var(--dashboard-bar)-1.5rem)] sm:min-h-[calc(100svh-var(--dashboard-bar)-2rem)]",
+  "md:min-h-[calc(100svh-var(--dashboard-bar)-3rem)]",
 );
 
+// The thread and the composer share one centered column.
+const COLUMN = "mx-auto w-full max-w-3xl";
+
 // ---------------------------------------------------------------------------
-// Messages — conversation-1's layout: avatar tile, name header, steps,
-// answer, cards, actions
+// Messages — the question as a heading, then the answer across the full
+// column: steps, text, cards, actions
 // ---------------------------------------------------------------------------
 
-type AgentMessage = ReturnType<typeof useEveAgent>["messages"][number];
+type AgentSnapshot = ReturnType<typeof useEveAgent>;
+type AgentMessage = AgentSnapshot["messages"][number];
 type AgentPart = AgentMessage["parts"][number];
 type ToolPart = Extract<AgentPart, { type: "tool" }>;
 
@@ -173,24 +151,6 @@ const DECLINE_PATTERN = /reject|deny|denied|decline|cancel|^no$|отказ|от�
 const isDecline = (option: { id: string; label: string }) =>
   DECLINE_PATTERN.test(option.id.trim()) || DECLINE_PATTERN.test(option.label.trim());
 
-// The assistant's avatar: the Conversion Century mark (src/app/icon.svg) in
-// a bordered tile, as in conversation-1.
-const AssistantAvatar = () => (
-  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border bg-white dark:bg-background">
-    <BrandMark className="h-4 w-auto rotate-90" />
-  </div>
-);
-
-const AssistantHeader = () => {
-  const t = useTranslations("AiSearch");
-  return (
-    <div className="mb-1 flex items-center gap-2">
-      <span className="text-[13px] font-medium">{t("assistantName")}</span>
-      <span className="text-muted-foreground text-xs">{t("assistantRole")}</span>
-    </div>
-  );
-};
-
 // "findClients" / "payload__findClients" → "Clients" for the step badge.
 const toolTopic = (name: string) => {
   const base = name.split(/__|\.|:/).at(-1) ?? name;
@@ -198,7 +158,7 @@ const toolTopic = (name: string) => {
   return topic ? topic.charAt(0).toUpperCase() + topic.slice(1).replace(/([a-z])([A-Z])/g, "$1 $2") : null;
 };
 
-// The search steps of one reply, as conversation-1's chain of thought.
+// The search steps of one reply.
 const SearchSteps = ({ parts, streaming }: { parts: ToolPart[]; streaming: boolean }) => {
   const t = useTranslations("AiSearch");
   const running = parts.some((part) => part.state !== "completed" && part.state !== "failed");
@@ -252,6 +212,34 @@ const CopyAnswer = ({ text }: { text: string }) => {
     >
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
     </Button>
+  );
+};
+
+// A question. Long ones (pasted text) are set smaller, so they don't shout.
+const UserMessage = ({ message, first }: { message: AgentMessage; first: boolean }) => {
+  const text = textOf(message);
+  return (
+    <div className={cn(!first && "border-t pt-8")}>
+      <h2
+        className={cn(
+          "font-medium wrap-anywhere whitespace-pre-wrap",
+          text.length > 200 ? "text-base" : first ? "text-2xl leading-snug tracking-tight" : "text-xl leading-snug",
+        )}
+      >
+        {text}
+      </h2>
+    </div>
+  );
+};
+
+// Until the first words or search step arrive.
+const Thinking = () => {
+  const t = useTranslations("AiSearch");
+  return (
+    <p className="text-muted-foreground flex items-center gap-2 text-sm">
+      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+      {t("thinking")}
+    </p>
   );
 };
 
@@ -327,19 +315,14 @@ const AssistantMessage = ({ message, streaming }: { message: AgentMessage; strea
 
   const text = textOf(message);
   return (
-    <div className="flex gap-3">
-      <AssistantAvatar />
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div>
-          <AssistantHeader />
-          <div className="flex flex-col gap-3">{nodes}</div>
+    <div className="flex min-w-0 flex-col gap-4">
+      <span className="sr-only">{t("assistantName")}</span>
+      {streaming && nodes.length === 0 ? <Thinking /> : nodes}
+      {!streaming && text ? (
+        <div className="-ml-2 flex items-center gap-1">
+          <CopyAnswer text={text} />
         </div>
-        {!streaming && text ? (
-          <div className="-ml-2 flex items-center gap-1">
-            <CopyAnswer text={text} />
-          </div>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   );
 };
@@ -362,22 +345,21 @@ const transcriptOf = (messages: readonly AgentMessage[]) =>
 
 const ArchivedSession = ({
   events,
+  first,
   onTranscript,
 }: {
   events: SavedChat["events"];
+  /** The chat's oldest session: starts with its very first question. */
+  first: boolean;
   onTranscript: (text: string) => void;
 }) => {
   const archive = useEveAgent({ initialEvents: events });
   const transcript = transcriptOf(archive.messages);
   React.useEffect(() => onTranscript(transcript), [onTranscript, transcript]);
 
-  return archive.messages.map((message) =>
+  return archive.messages.map((message, index) =>
     message.role === "user" ? (
-      <div key={message.id} className="flex justify-end">
-        <p className="bg-muted max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap sm:max-w-[75%]">
-          {textOf(message)}
-        </p>
-      </div>
+      <UserMessage key={message.id} message={message} first={first && index === 0} />
     ) : (
       <AssistantMessage key={message.id} message={message} streaming={false} />
     ),
@@ -414,13 +396,59 @@ const rememberPrompt = (prompt: string) => {
   }
 };
 
+// The open chat's top bar: back to the start screen, title, "…" menu. The
+// negative margins reach the panel's edges through #dashboard-main's padding.
+const ChatHeader = ({
+  saved,
+  backDisabled,
+  onBack,
+}: {
+  /** Null until a new chat has been saved. */
+  saved: { id: number; title: string } | null;
+  backDisabled: boolean;
+  onBack: () => void;
+}) => {
+  const t = useTranslations("AiSearch");
+  const tChats = useTranslations("RecentChats");
+  return (
+    <header className="sticky top-0 z-20 -mx-3 -mt-3 flex h-13 items-center gap-2 border-b bg-white px-3 sm:-mx-4 sm:-mt-4 md:-mx-6 md:-mt-6 md:px-4 dark:bg-background">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t("newSearch")}
+        title={t("newSearch")}
+        disabled={backDisabled}
+        onClick={onBack}
+      >
+        <ArrowLeft aria-hidden="true" />
+      </Button>
+      <h1 className="min-w-0 flex-1 truncate text-center text-sm font-medium">{saved?.title}</h1>
+      {saved ? (
+        <ChatMenu
+          chat={saved}
+          trigger={
+            <Button variant="ghost" size="icon" aria-label={tChats("actions", { title: saved.title })}>
+              <MoreHorizontal aria-hidden="true" />
+            </Button>
+          }
+          onDeleted={onBack}
+        />
+      ) : (
+        <span className="size-8 shrink-0" />
+      )}
+    </header>
+  );
+};
+
 type ChatProps = {
   /** A saved chat to resume, or undefined for a new one. */
   chat?: SavedChat;
+  /** Id and current title, once the chat is saved. */
+  saved: { id: number; title: string } | null;
   /** Text to put back in the composer (a message the old session refused). */
   initialDraft?: string;
-  /** Called once a new conversation has been saved, with its chat id. */
-  onCreated: (id: number) => void;
+  /** Called once a new conversation has been saved, with its id and title. */
+  onCreated: (id: number, title: string) => void;
   /** Starts a new search (clears `?chat`). */
   onNew: () => void;
   /**
@@ -430,7 +458,7 @@ type ChatProps = {
   onSessionLost: (unsent: string) => void;
 };
 
-const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: ChatProps) => {
+const Chat = ({ chat, saved, initialDraft = "", onCreated, onNew, onSessionLost }: ChatProps) => {
   const t = useTranslations("AiSearch");
   const locale = useLocale();
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
@@ -455,6 +483,15 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
   );
   const firstMessageRef = React.useRef("");
   const liveTurnFinished = React.useRef(false);
+
+  const save = (snapshot: Pick<AgentSnapshot, "session" | "events">) => {
+    void chatIdRef.current?.then((id) => {
+      if (id === null) return;
+      return saveChat(id, { session: snapshot.session ?? null, events: snapshot.events, archived })
+        .then(notifyChatsChanged)
+        .catch(() => undefined);
+    });
+  };
 
   const agent = useEveAgent({
     initialEvents: chat?.events,
@@ -482,23 +519,17 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
         sessionId: session.sessionId,
         firstMessage: firstMessageRef.current,
       })
-        .then((id) => {
-          if (id !== null) {
-            onCreated(id);
-            notifyChatsChanged();
-          }
-          return id;
+        .then((created) => {
+          if (!created) return null;
+          onCreated(created.id, created.title);
+          notifyChatsChanged();
+          return created.id;
         })
         .catch(() => null);
     },
     onFinish: (snapshot) => {
       liveTurnFinished.current = true;
-      void chatIdRef.current?.then((id) => {
-        if (id === null) return;
-        return saveChat(id, { session: snapshot.session ?? null, events: snapshot.events, archived })
-          .then(notifyChatsChanged)
-          .catch(() => undefined);
-      });
+      save(snapshot);
     },
     // A restored session that can't be resumed (expired, or gone after a
     // dev-server reset): continue the chat in a new session instead.
@@ -514,6 +545,16 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
   const pending = openInteractions(agent.view).filter(
     (item) => item.request.kind !== "sign-in" && item.answer === undefined,
   );
+
+  // A turn waiting for an answer hasn't finished, so onFinish doesn't run.
+  // Save it as well, or leaving now would lose the question. Not when it was
+  // already waiting as the chat was opened: that's saved.
+  const waitingOn = pending.map((item) => item.interactionId).join(" ");
+  const [restoredWaitingOn] = React.useState(waitingOn);
+  const saveWaiting = React.useEffectEvent(() => save(agent));
+  React.useEffect(() => {
+    if (waitingOn && waitingOn !== restoredWaitingOn) saveWaiting();
+  }, [waitingOn, restoredWaitingOn]);
 
   const submit = (text: string) => {
     const message = text.trim();
@@ -579,27 +620,14 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
 
   const busyState = isBusy ? { busy: true, onStop: () => void agent.cancel() } : { busy: false };
 
-  // Shared by the home card and the pinned thread composer.
-  const composer = (placement: "home" | "thread") => (
+  // Shared by the start screen and the conversation.
+  const composer = (
     <AiChatComposer
-      placement={placement}
-      density={placement === "home" ? "compact" : "default"}
       aria-label={t("label")}
-      className={placement === "thread" ? "max-w-2xl" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
         submit(draft);
       }}
-      rail={
-        placement === "thread" ? (
-          <AiChatComposerRail className="hidden sm:flex">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="size-3.5" aria-hidden="true" />
-              {t("railNote")}
-            </span>
-          </AiChatComposerRail>
-        ) : undefined
-      }
     >
       <AiChatComposerEditor
         id="ai-search-input"
@@ -617,23 +645,16 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
           if (event.key === "Escape" && hasConversation && !isBusy) reset();
           browseHistory(event);
         }}
-        className={cn("text-base sm:text-sm", placement === "thread" && "min-h-16")}
       />
       <AiChatComposerToolbar>
         <AiChatComposerToolbarGroup>
-          {hasConversation && !isBusy ? (
-            <AiChatComposerAction type="button" label={t("newSearch")} onClick={reset}>
-              <RotateCcw aria-hidden="true" />
-            </AiChatComposerAction>
-          ) : (
-            <span className="text-muted-foreground flex items-center gap-1.5 px-1 text-xs">
-              <Database className="size-3.5" aria-hidden="true" />
-              {t("scope")}
-            </span>
-          )}
+          <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 px-2 text-xs">
+            <Database className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t("scope")}</span>
+          </span>
         </AiChatComposerToolbarGroup>
         <AiChatComposerToolbarGroup side="end">
-          <ModelPicker className="h-7" />
+          <ModelPicker className="h-9 rounded-full px-3 text-sm" />
           <AiChatComposerSubmit
             {...busyState}
             disabled={!draft.trim() || isResuming}
@@ -645,22 +666,22 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
     </AiChatComposer>
   );
 
-  // Empty: composer-2's centered home — logo, heading, then the composer
-  // card with the example questions as chips above the editor.
+  // Start screen: heading, composer, example questions.
   if (!hasConversation) {
     return (
       <div className={cn("flex w-full flex-col items-center justify-center px-1 py-8", PANEL_HEIGHT)}>
-        <div className="flex w-full max-w-[720px] flex-col gap-6">
+        <div className={cn("flex flex-col gap-6", COLUMN)}>
           <div className="animate-in fade-in slide-in-from-bottom-2 flex flex-col items-center gap-2 text-center duration-500 motion-reduce:animate-none">
             <div aria-hidden="true">
               <ShaderOrb />
             </div>
-            <h1 className="text-2xl font-medium tracking-tight">{t("title")}</h1>
+            <h1 className="text-3xl font-medium tracking-tight">{t("title")}</h1>
             <p className="text-muted-foreground text-sm">{t("description")}</p>
           </div>
 
-          <div className="animate-in fade-in slide-in-from-bottom-3 bg-muted/35 rounded-2xl border p-2 delay-100 duration-500 fill-mode-both motion-reduce:animate-none">
-            <div className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-2">
+          <div className="animate-in fade-in slide-in-from-bottom-3 flex flex-col gap-4 delay-100 duration-500 fill-mode-both motion-reduce:animate-none">
+            {composer}
+            <div className="flex flex-wrap justify-center gap-2">
               {EXAMPLE_KEYS.map((key) => (
                 <Button
                   key={key}
@@ -668,14 +689,12 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
                   variant="outline"
                   onClick={() => submit(t(key))}
                   disabled={isResuming}
-                  className="max-w-72 min-w-0 shrink-0 rounded-lg bg-white px-3 font-normal shadow-sm dark:bg-input/30"
+                  className="max-w-full rounded-full bg-white px-4 font-normal dark:bg-input/30"
                 >
-                  <MessageSquareText data-icon="inline-start" aria-hidden="true" />
                   <span className="truncate">{t(key)}</span>
                 </Button>
               ))}
             </div>
-            {composer("home")}
           </div>
 
           <p className="text-muted-foreground text-center text-xs">{t("readOnly")}</p>
@@ -684,12 +703,21 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
     );
   }
 
-  // Conversation: conversation-1's thread with the composer pinned below.
+  // Conversation: header, thread, and the composer pinned below.
   return (
-    <div className={cn("mx-auto flex w-full max-w-2xl flex-col", PANEL_HEIGHT)}>
-      <div className="flex flex-col gap-8 py-6 md:py-8" aria-live="polite">
+    <div className={cn("flex w-full flex-col", PANEL_HEIGHT)}>
+      {/* Leaving mid-answer would lose it: it's saved when the turn ends or
+          pauses for an approval. */}
+      <ChatHeader saved={saved} backDisabled={isBusy && pending.length === 0} onBack={reset} />
+
+      <div className={cn("flex flex-col gap-8 py-8 md:py-10", COLUMN)} aria-live="polite">
         {archived.map((events, index) => (
-          <ArchivedSession key={index} events={events} onTranscript={transcriptSetters[index]!} />
+          <ArchivedSession
+            key={index}
+            events={events}
+            first={index === 0}
+            onTranscript={transcriptSetters[index]!}
+          />
         ))}
         {archived.length > 0 ? (
           <div role="separator" className="text-muted-foreground flex items-center gap-3 text-xs">
@@ -700,11 +728,7 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
         ) : null}
         {agent.messages.map((message, index) =>
           message.role === "user" ? (
-            <div key={message.id} className="flex justify-end">
-              <p className="bg-muted max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap sm:max-w-[75%]">
-                {textOf(message)}
-              </p>
-            </div>
+            <UserMessage key={message.id} message={message} first={index === 0 && archived.length === 0} />
           ) : (
             <AssistantMessage
               key={message.id}
@@ -715,7 +739,7 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
         )}
 
         {pending.map(({ interactionId, request }) => (
-          <div key={interactionId} className="pl-11">
+          <div key={interactionId}>
             <Confirmation approval={{ id: interactionId }} state="approval-requested">
               <ConfirmationRequest>
                 <div className="flex items-start gap-2">
@@ -740,20 +764,11 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
         ))}
 
         {isBusy && agent.messages.at(-1)?.role === "user" && (
-          <div className="flex gap-3">
-            <AssistantAvatar />
-            <div className="min-w-0 flex-1">
-              <AssistantHeader />
-              <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                {t("thinking")}
-              </p>
-            </div>
-          </div>
+          <Thinking />
         )}
 
         {agent.error && (
-          <p role="alert" className="text-destructive ml-11 text-sm">
+          <p role="alert" className="text-destructive text-sm">
             {t("error")}
           </p>
         )}
@@ -761,10 +776,15 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
         <div ref={endRef} aria-hidden="true" className="scroll-mb-40" />
       </div>
 
-      {/* Pinned to the bottom of the panel. */}
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-white pt-3 pb-1 dark:bg-background">
-        {composer("thread")}
-        <p className="text-muted-foreground text-center text-[11px] sm:hidden">{t("readOnly")}</p>
+      {/* Pinned to the panel's bottom edge; the thread fades out behind it. */}
+      <div className="sticky bottom-0 z-10 -mx-1 mt-auto -mb-3 bg-white px-1 pb-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-8 before:bg-linear-to-t before:from-white sm:-mb-4 md:-mb-6 dark:bg-background dark:before:from-background">
+        <div className={cn("flex flex-col gap-2", COLUMN)}>
+          {composer}
+          <p className="text-muted-foreground flex items-center justify-center gap-1.5 text-center text-xs">
+            <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+            {t("railNote")}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -784,7 +804,7 @@ const Chat = ({ chat, initialDraft = "", onCreated, onNew, onSessionLost }: Chat
 // useSearchParams yet; until it does, the old URL isn't a navigation.
 type Open =
   | { key: number; chatId: null }
-  | { key: number; chatId: number; chat?: SavedChat | null; awaitingUrl?: boolean; draft?: string };
+  | { key: number; chatId: number; chat?: SavedChat | null; title?: string; awaitingUrl?: boolean; draft?: string };
 
 const parseChatId = (value: string | null) => {
   const id = value ? Number(value) : NaN;
@@ -822,7 +842,7 @@ const AiSearch = () => {
     getChat(chatId)
       .catch(() => null)
       .then((chat) => {
-        if (!cancelled) setOpen((current) => (current.key === key ? { key, chatId, chat } : current));
+        if (!cancelled) setOpen((current) => (current.key === key ? { key, chatId, chat, title: chat?.title } : current));
       });
     return () => {
       cancelled = true;
@@ -830,9 +850,9 @@ const AiSearch = () => {
   }, [needsLoad, open]);
 
   const onCreated = React.useCallback(
-    (id: number) => {
+    (id: number, title: string) => {
       // Same instance keeps streaming: record the id without remounting.
-      setOpen((current) => ({ key: current.key, chatId: id, chat: null, awaitingUrl: true }));
+      setOpen((current) => ({ key: current.key, chatId: id, chat: null, title, awaitingUrl: true }));
       window.history.replaceState(null, "", `${pathname}?chat=${id}`);
     },
     [pathname],
@@ -852,9 +872,20 @@ const AiSearch = () => {
           events: [],
           session: null,
         },
+        title: current.title,
         draft: unsent,
       };
     });
+  }, []);
+
+  // Renamed from the sidebar or the header's own menu.
+  React.useEffect(() => {
+    const onRenamed = (event: Event) => {
+      const { id, title } = (event as CustomEvent<ChatRenamed>).detail;
+      setOpen((current) => (current.chatId === id ? { ...current, title } : current));
+    };
+    window.addEventListener(AI_CHAT_RENAMED, onRenamed);
+    return () => window.removeEventListener(AI_CHAT_RENAMED, onRenamed);
   }, []);
 
   const onNew = React.useCallback(() => {
@@ -874,10 +905,13 @@ const AiSearch = () => {
   // `chat: null` is either a chat this instance just created (keep it) or one
   // that couldn't be loaded / isn't the user's (start a new search instead).
   const chat = "chat" in open && open.chat ? open.chat : undefined;
+  const saved =
+    open.chatId !== null && open.title !== undefined ? { id: open.chatId, title: open.title } : null;
   return (
     <Chat
       key={open.key}
       chat={chat}
+      saved={saved}
       initialDraft={"draft" in open ? open.draft : undefined}
       onCreated={onCreated}
       onNew={onNew}

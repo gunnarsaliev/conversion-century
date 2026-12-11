@@ -2,7 +2,7 @@
 // Drawer footer action — the bottom button of every dashboard drawer
 // ---------------------------------------------------------------------------
 //
-// A full-bleed, tall, brand-yellow button pinned to the bottom of a Sheet
+// A full-bleed, tall, black button pinned to the bottom of a Sheet
 // (quick views' "View Details", form drawers' "Create" / "Save", media
 // "Upload"). Pair it with a padding-free footer:
 //
@@ -13,6 +13,6 @@
 const drawerFooterClassName = "gap-0 p-0";
 
 const drawerFooterActionClassName =
-  "h-14 w-full rounded-none bg-warning text-base text-black hover:bg-warning/85";
+  "h-14 w-full rounded-none text-base";
 
 export { drawerFooterActionClassName, drawerFooterClassName };

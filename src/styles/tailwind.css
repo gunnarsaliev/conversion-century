@@ -94,6 +94,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-button: var(--button);
+  --color-button-foreground: var(--button-foreground);
   /* Shades of the brand green, mixed from --primary so they follow it.
      Lighter tints toward white, darker shades toward black. */
   --color-primary-50: color-mix(in oklab, var(--primary) 10%, white);
@@ -160,6 +162,9 @@
   --popover-foreground: oklch(0.148 0.004 228.8);
   --primary: #3cb486; /* brand green */
   --primary-foreground: oklch(0.148 0.004 228.8);
+  /* Main (default) buttons; the dashboard overrides them below. */
+  --button: var(--primary);
+  --button-foreground: var(--primary-foreground);
   --warning: #f5b51a; /* brand yellow */
   --warning-foreground: oklch(0.148 0.004 228.8);
   --secondary: oklch(0.967 0.001 286.375);
@@ -200,8 +205,7 @@
   --sidebar-ring: oklch(0.723 0.014 214.4);
 }
 
-/* Dashboard shell: a soft indigo-tinted frame (top bar + sidebar) around
-   white content, with a light-blue pill for the current page. Scoped to the
+/* Dashboard shell: a soft indigo-tinted sidebar next to white content. Scoped to the
    dashboard so the public site keeps its own colours. The mobile sidebar
    renders in a portal outside the shell, so it is matched too. */
 .dashboard-shell,
@@ -209,9 +213,24 @@
   --sidebar: #f6f7fb;
   --sidebar-accent: #eceef7;
   --sidebar-border: #e1e4ef;
-  --nav-active: #dcebff;
-  --nav-active-foreground: #0b3f8a;
-  --action: #0073ea;
-  --action-hover: #0060c2;
+  --action: #000000;
+  --action-hover: #333333;
   --action-foreground: #ffffff;
+}
+
+/* Black main buttons in the dashboard. Set on the body so dialogs and
+   drawers, which render outside the shell, get them too. */
+body:has(.dashboard-shell) {
+  --button: #000000;
+  --button-foreground: #ffffff;
+}
+
+/* Height of the dashboard's top bar, which only phones have (below md).
+   Full-height pages subtract it from the viewport. */
+.dashboard-shell {
+  --dashboard-bar: 3.5rem;
+
+  @media (width >= 48rem) {
+    --dashboard-bar: 0rem;
+  }
 }

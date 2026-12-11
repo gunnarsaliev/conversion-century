@@ -31,7 +31,7 @@ export function TasksSpreadsheetSkeleton({ view = "all" }: { view?: TasksView })
   return (
     <div
       aria-busy="true"
-      className="-m-3 flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden bg-white sm:-m-4 md:-m-6 lg:h-[calc(100svh-4.5rem-2px)] dark:bg-background"
+      className="-m-3 flex h-[calc(100svh-var(--dashboard-bar))] flex-col overflow-hidden bg-white sm:-m-4 md:-m-6 dark:bg-background"
     >
       <div className="border-b">
         <div className="flex min-h-14 items-center gap-4 px-4 sm:px-6">
@@ -140,7 +140,7 @@ export function ImportantTasksSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="-m-3 min-h-[calc(100svh-3.5rem)] bg-white p-4 sm:-m-4 sm:p-6 md:-m-6 md:p-8 lg:min-h-[calc(100svh-4.5rem-2px)] dark:bg-background"
+      className="-m-3 min-h-[calc(100svh-var(--dashboard-bar))] bg-white p-4 sm:-m-4 sm:p-6 md:-m-6 md:p-8 dark:bg-background"
     >
       <div className="mx-auto max-w-3xl">
         <header className="mb-6 flex flex-wrap items-start justify-between gap-4">

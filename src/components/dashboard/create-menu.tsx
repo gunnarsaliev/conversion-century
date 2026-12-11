@@ -1,35 +1,24 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { CalendarCheck, FileText, type LucideIcon, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import * as React from "react";
 
-import { SidebarIcon } from "@/components/dashboard/sidebar-icon";
-import { sidebarIcons } from "@/components/dashboard/sidebar-icons";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import type { ClientStatus } from "@/lib/client-status";
 
 // ---------------------------------------------------------------------------
-// "+" create menu — top bar
+// "Create new" entries — account menu
 // ---------------------------------------------------------------------------
 //
 // Consultations, leads and clients are all Clients records, so each opens
-// the same create drawer with its status preselected. Offers are created in
-// their own editor at /dashboard/offers/new. The drawer itself lives in the top bar,
-// so the mobile account menu can open it too.
+// the same create drawer (in the dashboard shell) with its status preselected.
+// Offers are created in their own editor at /dashboard/offers/new.
 
-const createClientEntries: { status: ClientStatus; key: string; icon: keyof typeof sidebarIcons }[] = [
-  { status: "consultation", key: "newConsultation", icon: "consultations" },
-  { status: "lead", key: "newLead", icon: "leads" },
-  { status: "active", key: "newClient", icon: "clients" },
+const createClientEntries: { status: ClientStatus; key: string; icon: LucideIcon }[] = [
+  { status: "consultation", key: "newConsultation", icon: CalendarCheck },
+  { status: "lead", key: "newLead", icon: UserPlus },
+  { status: "active", key: "newClient", icon: Users },
 ];
 
 const NEW_OFFER_HREF = "/dashboard/offers/new";
@@ -44,40 +33,16 @@ const CreateMenuItems = ({ onCreate }: { onCreate: (status: ClientStatus) => voi
     <>
       {createClientEntries.map((entry) => (
         <DropdownMenuItem key={entry.status} onClick={() => onCreate(entry.status)}>
-          <SidebarIcon icon={sidebarIcons[entry.icon]} className="size-4" />
+          <entry.icon className="size-4" aria-hidden="true" />
           {t(entry.key)}
         </DropdownMenuItem>
       ))}
       <DropdownMenuItem render={<Link href={NEW_OFFER_HREF} />}>
-        <SidebarIcon icon={sidebarIcons.offers} className="size-4" />
+        <FileText className="size-4" aria-hidden="true" />
         {t("newOffer")}
       </DropdownMenuItem>
     </>
   );
 };
 
-type CreateMenuProps = {
-  // Trigger styling, shared with the top bar's other icon buttons.
-  triggerClassName: string;
-  onCreate: (status: ClientStatus) => void;
-};
-
-const CreateMenu = ({ triggerClassName, onCreate }: CreateMenuProps) => {
-  const t = useTranslations("TopBar");
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger aria-label={t("create")} title={t("create")} className={triggerClassName}>
-        <Plus aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={8} className="min-w-52">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{t("create")}</DropdownMenuLabel>
-          <CreateMenuItems onCreate={onCreate} />
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-};
-
-export { CreateMenu, CreateMenuItems };
+export { CreateMenuItems };

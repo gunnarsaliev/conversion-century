@@ -166,7 +166,7 @@ function TableShell<K extends string>({
     // Full-bleed: cancels #dashboard-main's padding and fills the white panel.
     <div
       aria-busy={isLoading}
-      className="dark:bg-background -m-3 flex h-[calc(100svh-3.5rem)] flex-col overflow-hidden bg-white sm:-m-4 md:-m-6 lg:h-[calc(100svh-4.5rem-2px)]"
+      className="dark:bg-background -m-3 flex h-[calc(100svh-var(--dashboard-bar))] flex-col overflow-hidden bg-white sm:-m-4 md:-m-6"
     >
       <div className="border-b">
         <div className="flex min-h-14 items-center gap-4 px-4 sm:px-6">

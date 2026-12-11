@@ -5,6 +5,8 @@ import { headers as getHeaders } from "next/headers";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
+import { CHAT_TITLE_MAX_LENGTH } from "@/lib/ai-chat-title";
+
 // ---------------------------------------------------------------------------
 // AI search chat history (Server Actions, Payload local API)
 // ---------------------------------------------------------------------------
@@ -116,7 +118,7 @@ export async function getChat(id: number): Promise<SavedChat | null> {
 export async function createChat(input: {
   sessionId: string;
   firstMessage: string;
-}): Promise<number | null> {
+}): Promise<{ id: number; title: string } | null> {
   const { payload, user } = await getSignedInUser();
   if (!user || !input.sessionId) return null;
 
@@ -132,11 +134,11 @@ export async function createChat(input: {
     overrideAccess: false,
     user,
   });
-  return doc.id;
+  return { id: doc.id, title: doc.title };
 }
 
 /**
- * Stores the conversation after each finished turn. `archived`: earlier
+ * Stores the conversation after each finished turn, or when one pauses to ask. `archived`: earlier
  * sessions of a continued chat; the chat then also moves to the new session.
  */
 export async function saveChat(
@@ -165,6 +167,27 @@ export async function saveChat(
     overrideAccess: false,
     user,
   });
+}
+
+/** Renames one of the signed-in user's own chats; returns the title as saved. */
+export async function renameChat(id: number, title: string): Promise<string> {
+  const { payload, user } = await getSignedInUser();
+  if (!user) throw new Error("Not signed in");
+
+  const saved = String(title).replace(/\s+/g, " ").trim().slice(0, CHAT_TITLE_MAX_LENGTH);
+  if (!Number.isInteger(id) || !saved) throw new Error("Invalid input");
+
+  // Own chats only, even for admins, as in getChat.
+  const { docs } = await payload.update({
+    collection: "ai-chats",
+    where: { and: [{ id: { equals: id } }, { owner: { equals: user.id } }] },
+    data: { title: saved },
+    depth: 0,
+    overrideAccess: false,
+    user,
+  });
+  if (docs.length === 0) throw new Error("Chat not found");
+  return saved;
 }
 
 export async function deleteChat(id: number): Promise<void> {

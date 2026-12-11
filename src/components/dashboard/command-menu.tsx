@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
-import { SidebarIcon } from "@/components/dashboard/sidebar-icon";
+import type { NavItem } from "@/components/dashboard/nav-items";
 import { isAppRoute } from "@/components/dashboard/nav-utils";
 import {
   Command,
@@ -16,7 +16,6 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import type { NavGroup, NavItem } from "@/components/dashboard16-layout";
 
 // ---------------------------------------------------------------------------
 // Command palette — ⌘K / Ctrl+K from anywhere in the dashboard
@@ -26,13 +25,12 @@ type CommandMenuProps = {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   // Pages to jump to, already filtered for the user's role.
-  groups: NavGroup[];
+  items: NavItem[];
 };
 
-const CommandMenu = ({ open, setOpen, groups }: CommandMenuProps) => {
+const CommandMenu = ({ open, setOpen, items }: CommandMenuProps) => {
   const t = useTranslations("Nav");
   const tItems = useTranslations("Nav.items");
-  const tGroups = useTranslations("Nav.groups");
   const router = useRouter();
 
   React.useEffect(() => {
@@ -64,41 +62,39 @@ const CommandMenu = ({ open, setOpen, groups }: CommandMenuProps) => {
         <CommandInput placeholder={t("searchPlaceholder")} />
         <CommandList>
           <CommandEmpty>{t("noResults")}</CommandEmpty>
-          {groups.map((group) => (
-            <CommandGroup key={group.key} heading={tGroups(group.key)}>
-              {group.items.map((item) => (
-                <CommandItem
-                  key={item.key}
-                  value={`${tItems(item.key)} ${item.key}`}
-                  onSelect={() => go(item)}
-                >
-                  <SidebarIcon icon={item.icon} className="size-4" />
-                  {tItems(item.key)}
-                  {item.external ? (
-                    <ExternalLink
-                      className="ml-auto size-3.5 text-muted-foreground"
-                      aria-label={t("opensInNewTab")}
-                    />
-                  ) : null}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ))}
+          <CommandGroup>
+            {items.map((item) => (
+              <CommandItem
+                key={item.key}
+                value={`${tItems(item.key)} ${item.key}`}
+                onSelect={() => go(item)}
+              >
+                <item.icon className="size-4" aria-hidden="true" />
+                {tItems(item.key)}
+                {item.external ? (
+                  <ExternalLink
+                    className="ml-auto size-3.5 text-muted-foreground"
+                    aria-label={t("opensInNewTab")}
+                  />
+                ) : null}
+              </CommandItem>
+            ))}
+          </CommandGroup>
         </CommandList>
       </Command>
     </CommandDialog>
   );
 };
 
-// Lets any dashboard component open the palette (top bar search icon, the
+// Lets any dashboard component open the palette (header search icon, the
 // overview's Quick search button) without owning its state.
 const CommandMenuContext = React.createContext<(() => void) | null>(null);
 
 const CommandMenuProvider = ({
-  groups,
+  items,
   children,
 }: {
-  groups: NavGroup[];
+  items: NavItem[];
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = React.useState(false);
@@ -107,7 +103,7 @@ const CommandMenuProvider = ({
   return (
     <CommandMenuContext.Provider value={openMenu}>
       {children}
-      <CommandMenu open={open} setOpen={setOpen} groups={groups} />
+      <CommandMenu open={open} setOpen={setOpen} items={items} />
     </CommandMenuContext.Provider>
   );
 };
