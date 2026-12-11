@@ -1,39 +1,38 @@
+import { Suspense } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
-import { MediaHub } from "@/components/dashboard/media-hub";
-import { MediaHubHeader } from "@/components/dashboard/media-hub-header";
-import { getDashboardTranslations } from "@/lib/dashboard-locale";
-import { toMediaHubItem } from "@/lib/media-files";
+import { MediaTable } from "@/components/dashboard/media-table";
+import { toMediaTableItem } from "@/lib/media-files";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
 
-export default async function MediaLogosPage() {
+export default function MediaLogosPage() {
+  return (
+    <Suspense fallback={<MediaTable section="logos" items={[]} isLoading />}>
+      <ClientLogos />
+    </Suspense>
+  );
+}
+
+async function ClientLogos() {
   await requireDashboardUser();
   const payload = await getPayload({ config });
-  const t = await getDashboardTranslations("Media.pages");
   const clients = await payload.find({
     collection: "clients",
     where: { logo: { exists: true } },
     depth: 1,
-    limit: 500,
+    pagination: false,
     sort: "companyName",
     select: { companyName: true, logo: true },
   });
 
-  const items = clients.docs.flatMap((client) =>
-    client.logo && typeof client.logo === "object"
-      ? [toMediaHubItem(client.logo, client.companyName)]
-      : [],
-  );
+  // One row per file, also when several clients share a logo.
+  const items = new Map<number, ReturnType<typeof toMediaTableItem>>();
+  for (const { companyName, logo } of clients.docs) {
+    if (!logo || typeof logo !== "object") continue;
+    const names = [items.get(logo.id)?.title, companyName].filter(Boolean).join(", ");
+    items.set(logo.id, toMediaTableItem(logo, names));
+  }
 
-  return (
-    <>
-      <MediaHubHeader
-        active="logos"
-        count={items.length}
-        description={t("logos.description")}
-      />
-      <MediaHub items={items} emptyMessage={t("logos.empty")} />
-    </>
-  );
+  return <MediaTable section="logos" items={[...items.values()]} />;
 }

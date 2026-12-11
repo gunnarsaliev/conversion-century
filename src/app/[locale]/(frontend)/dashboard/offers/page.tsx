@@ -1,32 +1,32 @@
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { Suspense } from "react";
 
-import { OfferList } from "@/components/dashboard/offer-list";
-import { getDashboardTranslations } from "@/lib/dashboard-locale";
-import { getOffers } from "@/lib/offers";
+import { OffersTable } from "@/components/dashboard/offers-table";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
-import { PageHeaderBanner, bannerPrimaryActionClassName } from "@/components/dashboard/page-header-banner";
+import { getClientFormOptions } from "@/lib/client-form-options";
+import { getOffers } from "@/lib/offers";
+import { isAdmin } from "@/lib/roles";
 
-export default async function OffersPage() {
-  await requireDashboardUser();
-  const offers = await getOffers();
-  const t = await getDashboardTranslations("Offers");
+// A Suspense boundary here rather than a loading.tsx, which would also show
+// the table skeleton while /dashboard/offers/new loads.
+export default function OffersPage() {
+  return (
+    <Suspense fallback={<OffersTable offers={[]} isLoading />}>
+      <Offers />
+    </Suspense>
+  );
+}
+
+async function Offers() {
+  const user = await requireDashboardUser();
+  const canManage = isAdmin(user);
+  const [offers, options] = await Promise.all([getOffers(), canManage ? getClientFormOptions() : null]);
 
   return (
-    <>
-      <PageHeaderBanner
-        title={t("title")}
-        count={offers.length}
-        description={t("description")}
-        actions={
-          <Link href="/dashboard/offers/new" className={bannerPrimaryActionClassName}>
-            <Plus className="size-4" aria-hidden="true" />
-            {t("new")}
-          </Link>
-        }
-      />
-
-      <OfferList offers={offers} />
-    </>
+    <OffersTable
+      offers={offers}
+      users={options?.users}
+      currentUserId={user.collection === "users" ? user.id : null}
+      canManage={canManage}
+    />
   );
 }

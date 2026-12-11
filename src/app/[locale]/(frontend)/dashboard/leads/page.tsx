@@ -1,5 +1,5 @@
-import { ClientPipelinePage } from "@/components/dashboard/client-pipeline-page";
+import { ClientsPage } from "@/components/dashboard/clients-page";
 
 export default function LeadsPage() {
-  return <ClientPipelinePage statuses={["lead"]} namespace="Leads" newStatus="lead" />;
+  return <ClientsPage view="leads" />;
 }

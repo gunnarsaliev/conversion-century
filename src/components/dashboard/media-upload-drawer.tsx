@@ -7,7 +7,6 @@ import * as React from "react";
 import { toast } from "sonner";
 
 import { uploadMedia } from "@/app/[locale]/(frontend)/dashboard/media/actions";
-import { bannerPrimaryActionClassName } from "@/components/dashboard/page-header-banner";
 import { drawerFooterActionClassName, drawerFooterClassName } from "@/components/dashboard/drawer-footer-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -147,10 +146,10 @@ const MediaUploadDrawer = () => {
     >
       <SheetTrigger
         render={
-          <button type="button" className={bannerPrimaryActionClassName}>
-            <Plus className="size-4" aria-hidden="true" />
+          <Button size="sm" className="h-9 rounded-lg px-4">
+            <Plus className="mr-2 size-3.5" aria-hidden="true" />
             {t("addNew")}
-          </button>
+          </Button>
         }
       />
       <SheetContent showCloseButton={false} aria-describedby={undefined}>

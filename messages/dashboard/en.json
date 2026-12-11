@@ -79,8 +79,6 @@
     },
     "hub": {
       "download": "Download",
-      "moreSizes": "More download sizes for {title}",
-      "downloadSize": "Download size",
       "sizes": {
         "original": "Original",
         "card": "Card",
@@ -88,16 +86,11 @@
       },
       "unavailable": "File unavailable",
       "copied": "Link copied",
-      "copyLink": "Copy link to {title}",
       "searchPlaceholder": "Search by name or filename…",
-      "search": "Search media",
-      "sort": "Sort media",
-      "sortNewest": "Newest first",
-      "sortOldest": "Oldest first",
-      "sortName": "Name A–Z",
-      "count": "{shown} of {total}",
       "empty": "No images yet.",
-      "noMatches": "No images match your search."
+      "noMatches": "No images match your search.",
+      "copy": "Copy link",
+      "copyFailed": "Couldn't copy the link."
     },
     "pages": {
       "all": {
@@ -131,6 +124,27 @@
         "size": "{name} is larger than 4 MB.",
         "upload": "Couldn't upload {name}. Try again."
       }
+    },
+    "table": {
+      "visibleCount": "{count, plural, one {# image} other {# images}}",
+      "name": "Image",
+      "client": "Client",
+      "open": "Preview",
+      "rowActions": "Image actions",
+      "missingAlt": "Missing alt text",
+      "columns": {
+        "type": "Type",
+        "dimensions": "Dimensions",
+        "size": "Size",
+        "alt": "Alt text",
+        "added": "Added"
+      },
+      "sort": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "name": "Name",
+        "largest": "Largest file"
+      }
     }
   },
   "Offers": {
@@ -139,12 +153,49 @@
     "new": "New Offer",
     "newDescription": "Text shared by every offer lives in the template; here you only fill in the client's details.",
     "empty": "No offers yet.",
-    "validUntil": "Valid until {date}",
     "status": {
       "draft": "Draft",
       "sent": "Sent",
       "accepted": "Accepted",
       "declined": "Declined"
+    },
+    "table": {
+      "visibleCount": "{count, plural, one {# offer} other {# offers}}",
+      "search": "Search offers",
+      "mine": "My offers",
+      "emptyBody": "Offers prepared for clients show up here.",
+      "filteredTitle": "No offers match the current view",
+      "changeStatus": "Change status",
+      "rowActions": "Offer actions",
+      "open": "View offer",
+      "pdf": "Download PDF",
+      "expired": "Expired",
+      "columns": {
+        "client": "Client",
+        "status": "Status",
+        "services": "Services",
+        "price": "Price",
+        "date": "Date",
+        "validUntil": "Valid until",
+        "preparedBy": "Prepared by"
+      },
+      "sort": {
+        "default": "Newest first",
+        "name": "Client",
+        "status": "Status",
+        "validUntil": "Expiring first",
+        "price": "Highest price"
+      },
+      "statusHint": "Accepted notifies the team once for every offer.",
+      "fixedPrice": "Fixed price (EUR)",
+      "fixedPriceHint": "Leave empty to use the calculated price.",
+      "discount": "Discount (%)",
+      "deleteFailedHint": "Offers used by a recurring task can't be deleted."
+    },
+    "errors": {
+      "adminOnly": "Only administrators can change offers.",
+      "status": "Something went wrong while changing the status.",
+      "invalid": "Invalid input"
     }
   },
   "Overview": {
@@ -200,7 +251,21 @@
     "saving": "Saving…",
     "errors": {
       "negative": "Rates can't be negative",
-      "save": "Something went wrong while saving the rates."
+      "save": "Something went wrong while saving the rates.",
+      "invalid": "Enter a number, 0 or higher"
+    },
+    "visibleCount": "{count, plural, one {# service} other {# services}}",
+    "search": "Search services",
+    "emptyBody": "Services from the website show up here.",
+    "filteredTitle": "No services match your search",
+    "rowActions": "Service actions",
+    "open": "View service",
+    "bulkHint": "Set for every selected service. Leave empty to clear their rates.",
+    "confirmLeave": "Some rates aren't saved yet. Leave without saving?",
+    "sort": {
+      "name": "Service",
+      "highest": "Highest rate",
+      "lowest": "Lowest rate"
     }
   },
   "Settings": {
@@ -309,7 +374,32 @@
       "jobTitle": "Job title",
       "jobTitlePlaceholder": "Account Manager",
       "role": "Role",
-      "save": "Save changes"
+      "save": "Save changes",
+      "photo": "Photo",
+      "upload": "Upload photo",
+      "remove": "Remove",
+      "photoHint": "PNG or JPG, up to 4 MB. A square image works best.",
+      "personal": "Personal information",
+      "email": "Email address",
+      "emailHint": "Used to sign in. The password stays the same.",
+      "public": "Public profile",
+      "publicHint": "Shown on the website and the author page. Without Bulgarian text, the English one is shown.",
+      "en": "English",
+      "bg": "Bulgarian",
+      "about": "Bio",
+      "aboutPlaceholder": "A short introduction. Line breaks are kept.",
+      "metaDescription": "Author page description",
+      "metaDescriptionHint": "Shown by search engines. Leave empty to use the start of the bio.",
+      "slug": "Author page address",
+      "slugHint": "Changing it breaks existing links to the page. Leave empty to create it from the name.",
+      "dates": "Important dates",
+      "datesHint": "Celebrated on the dashboard.",
+      "birthday": "Birthday",
+      "workBirthday": "Joined the team",
+      "access": "Access",
+      "status": "Status",
+      "inactiveHint": "Inactive people are no longer listed here. They can still sign in.",
+      "saved": "Team member updated"
     },
     "errors": {
       "firstName": "First name is required",
@@ -317,14 +407,56 @@
       "invalid": "Invalid input",
       "update": "Something went wrong while updating the team member.",
       "delete": "Something went wrong while deleting the team member.",
-      "adminOnly": "Only admins can change or remove team members."
+      "adminOnly": "Only admins can change or remove team members.",
+      "email": "Enter a valid email address",
+      "emailTaken": "Another account already uses this email.",
+      "slugTaken": "Another author page already uses this address.",
+      "date": "Invalid date",
+      "about": "The bio can be at most 5,000 characters",
+      "photo": "Choose an image of up to 4 MB."
+    },
+    "table": {
+      "visibleCount": "{count, plural, one {# person} other {# people}}",
+      "search": "Search the team",
+      "emptyBody": "Team members are added in the admin panel.",
+      "filteredTitle": "Nobody matches the current view",
+      "columns": {
+        "name": "Name",
+        "status": "Status",
+        "role": "Role",
+        "jobTitle": "Job title",
+        "email": "Email",
+        "clients": "Clients"
+      },
+      "sort": {
+        "default": "Default order",
+        "name": "Name",
+        "role": "Role"
+      },
+      "statusHint": "Inactive people are no longer listed here.",
+      "editFailedHint": "You can't change your own role or status here.",
+      "deleteFailedHint": "You can't delete your own account or someone who commented on a task. Set them to Inactive instead."
+    },
+    "quickView": {
+      "authorPage": "Author page",
+      "viewAuthorPage": "View author page",
+      "activity": "Activity",
+      "posts": "Blog posts",
+      "postsDetail": "{published} published · {drafts, plural, one {# draft} other {# drafts}}",
+      "draft": "Draft",
+      "tasks": "Tasks",
+      "tasksDetail": "{open} open · {done} done",
+      "offers": "Offers prepared",
+      "offersDetail": "{accepted} accepted",
+      "comments": "Comments",
+      "commentsDetail": "on tasks",
+      "more": "and {count} more"
     }
   },
   "Clients": {
     "title": "Clients",
     "description": "Manage your clients",
     "new": "New Client",
-    "empty": "No clients yet.",
     "confirmDelete": "Delete {name}? This action cannot be undone.",
     "status": {
       "lead": "Lead",
@@ -425,18 +557,64 @@
       "delete": "Something went wrong while deleting the client.",
       "checklist": "Something went wrong while updating the checklist item.",
       "signedOut": "You must be signed in.",
-      "status": "Something went wrong while changing the status."
+      "status": "Something went wrong while changing the status.",
+      "adminOnly": "Only administrators can delete several records at once."
+    },
+    "table": {
+      "visibleCount": "{count, plural, one {# client} other {# clients}}",
+      "search": "Search clients",
+      "mine": "My clients",
+      "emptyTitle": "No clients yet",
+      "emptyBody": "Add the first client to start tracking their work.",
+      "filteredTitle": "No clients match the current view",
+      "noTeam": "No team",
+      "columns": {
+        "name": "Company",
+        "status": "Status",
+        "contact": "Contact",
+        "email": "Email",
+        "notes": "Notes",
+        "services": "Services",
+        "team": "Team",
+        "region": "Region",
+        "checklist": "Checklist",
+        "added": "Added"
+      },
+      "sort": {
+        "default": "Newest first",
+        "name": "Name",
+        "status": "Status",
+        "checklist": "Least complete checklist"
+      },
+      "replacesHint": "Replaces the current value on every selected record. Leave empty to clear it.",
+      "deleteFailedHint": "They may still have checklist items, offers or tasks."
     }
   },
   "Leads": {
     "title": "Leads",
     "description": "Track prospective clients before they convert",
-    "new": "New Lead"
+    "new": "New Lead",
+    "table": {
+      "visibleCount": "{count, plural, one {# lead} other {# leads}}",
+      "search": "Search leads",
+      "mine": "My leads",
+      "emptyTitle": "No leads yet",
+      "emptyBody": "Add a lead to start tracking it.",
+      "filteredTitle": "No leads match the current view"
+    }
   },
   "Consultations": {
     "title": "Consultations",
     "description": "Booked consultations from the website, waiting for follow-up",
-    "new": "New Consultation"
+    "new": "New Consultation",
+    "table": {
+      "visibleCount": "{count, plural, one {# consultation} other {# consultations}}",
+      "search": "Search consultations",
+      "mine": "My consultations",
+      "emptyTitle": "No consultations yet",
+      "emptyBody": "Consultations booked on the website show up here.",
+      "filteredTitle": "No consultations match the current view"
+    }
   },
   "Services": {
     "clients": "Clients",
@@ -573,7 +751,7 @@
       "saved": "Saved",
       "reset": "Reset to default",
       "view": "View page",
-      "empty": "No documents yet.",
+      "empty": "No pages yet.",
       "untitled": "Untitled",
       "errors": {
         "signedOut": "Your session has expired. Please log in again.",
@@ -583,10 +761,6 @@
       },
       "searchPlaceholder": "Search pages…",
       "filters": {
-        "label": "Filter",
-        "all": "All",
-        "custom": "Custom",
-        "default": "Default",
         "issues": "Too long"
       },
       "previewLanguage": "Preview language",
@@ -595,11 +769,28 @@
       "editTitle": "Edit meta data",
       "preview": "Search preview",
       "previewHint": "How the page may appear on Google. Search engines can rewrite it.",
-      "noResults": "Nothing matches",
-      "noResultsHint": "Try another search or filter.",
+      "noResults": "No pages match the current view",
       "tooLongShort": "Too long",
       "cancel": "Cancel",
-      "usingDefault": "Using the default"
+      "usingDefault": "Using the default",
+      "columns": {
+        "name": "Page",
+        "type": "Type",
+        "status": "Status",
+        "metaTitle": "Meta title",
+        "metaDescription": "Meta description",
+        "url": "URL"
+      },
+      "sort": {
+        "default": "Default order",
+        "name": "Page",
+        "status": "Custom first",
+        "titleLength": "Longest title"
+      },
+      "visibleCount": "{count, plural, one {# page} other {# pages}}",
+      "lengthFilter": "Length",
+      "rowActions": "Page actions",
+      "emptyBody": "Pages of the website show up here."
     },
     "redirects": {
       "title": "Redirects",
@@ -634,12 +825,6 @@
         "save": "Could not save. Please try again."
       },
       "searchPlaceholder": "Search redirects…",
-      "filters": {
-        "label": "Filter",
-        "all": "All",
-        "active": "Active",
-        "paused": "Paused"
-      },
       "newTitle": "New redirect",
       "editTitle": "Edit redirect",
       "dialogDescription": "Visitors and search engines asking for the old path are sent to the new one.",
@@ -663,7 +848,12 @@
       "created": "Redirect added",
       "updated": "Redirect saved",
       "deleted": "Redirect deleted",
-      "testOld": "Test old URL"
+      "testOld": "Test old URL",
+      "sort": {
+        "from": "From",
+        "to": "To",
+        "status": "Status"
+      }
     }
   },
   "TopBar": {
@@ -939,6 +1129,45 @@
     "mine": {
       "title": "My tasks",
       "description": "Tasks assigned to you"
+    }
+  },
+  "Table": {
+    "status": "Status",
+    "visibleStatuses": "Visible statuses",
+    "filters": "Filters",
+    "everyone": "Everyone",
+    "sort": "Sort",
+    "reset": "Reset",
+    "empty": {
+      "filteredBody": "Try a different search, adjust the filters, or reset the view.",
+      "reset": "Reset view"
+    },
+    "selectAll": "Select all",
+    "selectRow": "Select {name}",
+    "bulk": {
+      "toolbar": "Actions for the selected rows",
+      "selected": "{count} selected",
+      "edit": "Edit",
+      "delete": "Delete",
+      "clear": "Clear selection",
+      "close": "Close",
+      "editTitle": "Editing {items}",
+      "fields": "Fields to edit",
+      "selectFields": "Select fields…",
+      "fieldsHint": "Only the fields you pick here are changed.",
+      "selectValue": "Select…",
+      "noResults": "No matches",
+      "save": "Save changes",
+      "deleteTitle": "Delete {items}?",
+      "deleteBody": "This action cannot be undone.",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "andMore": "{names} and {count} more",
+      "updated": "{items} updated",
+      "deleted": "{items} deleted",
+      "updateFailed": "{items} not updated",
+      "deleteFailed": "{items} not deleted",
+      "error": "Something went wrong. Refresh the page to see what was saved."
     }
   }
 }

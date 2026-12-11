@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { DATE_INPUT_PATTERN, fromDateInputValue } from "@/lib/celebrations";
 import { getDashboardTranslations, type DashboardTranslator } from "@/lib/dashboard-locale";
+import { createProfileImage } from "@/lib/profile-image";
 import { ABOUT_MAX_LENGTH } from "@/lib/profile-settings";
 
 // ---------------------------------------------------------------------------
@@ -78,18 +79,7 @@ async function updateProfile(formData: FormData): Promise<ProfileFormResult> {
 
     const avatarEntry = formData.get("avatar");
     if (avatarEntry instanceof File && avatarEntry.size > 0) {
-      const arrayBuffer = await avatarEntry.arrayBuffer();
-      const media = await payload.create({
-        collection: "media",
-        data: {},
-        file: {
-          data: Buffer.from(arrayBuffer),
-          mimetype: avatarEntry.type,
-          name: avatarEntry.name,
-          size: avatarEntry.size,
-        },
-      });
-      profileImageId = media.id;
+      profileImageId = await createProfileImage(payload, avatarEntry);
     }
 
     const removeAvatar = formData.get("removeAvatar") === "true";

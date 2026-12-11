@@ -515,4 +515,4 @@ const ClientFormDrawer = (props: ClientFormDrawerProps) => {
   );
 };
 
-export { ClientFormDrawer };
+export { ClientFormDrawer, MultiCombobox };

@@ -38,8 +38,8 @@ import { cn } from "@/lib/utils";
 // email, about, and important dates (birthday, work birthday — shown on the
 // team pages and used for the dashboard celebration banners). Saves through
 // the updateProfile server action once something has changed; "Discard"
-// resets to the saved values. Status, role and documents are managed by
-// admins in /admin, not here.
+// resets to the saved values. Email, status and role are managed by
+// admins under Dashboard → Team, documents in /admin.
 
 type ProfileSettingsUser = {
   firstName: string;

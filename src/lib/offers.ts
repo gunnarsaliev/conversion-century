@@ -5,6 +5,10 @@ import config from "@payload-config";
 import type { Offer, OfferContact } from "@/types/offer";
 import type { Offer as OfferDoc, User } from "../../payload-types";
 import { metricsSourceOptions } from "@/collections/Offers";
+import type { OffersTableItem } from "@/components/dashboard/offers-table";
+import { packageTotal } from "@/components/offer/offer-ui";
+import { toDateInputValue } from "@/lib/client-form-schema";
+import { toPerson } from "@/lib/task-comments";
 
 // Reads client offers from the `offers` collection and maps them onto the
 // `Offer` shape the offer components and PDF were built against.
@@ -143,25 +147,34 @@ export const getOffer = cache(async (id: string): Promise<Offer | null> => {
   return doc ? toOffer(doc) : null;
 });
 
-export type OfferListItem = {
-  id: number;
-  status: OfferDoc["status"];
-  offer: Offer;
-};
-
-// Every offer, newest first, for the /dashboard/offers index.
-export const getOffers = cache(async (): Promise<OfferListItem[]> => {
+// Every offer, newest first, as rows for the /dashboard/offers table.
+export const getOffers = cache(async (): Promise<OffersTableItem[]> => {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "offers",
     locale: OFFER_LOCALE,
     sort: "-date",
     depth: 2,
-    limit: 100,
+    // All of them: the table searches, filters and counts client-side.
+    pagination: false,
   });
-  return docs.map((doc) => ({
-    id: doc.id,
-    status: doc.status,
-    offer: toOffer(doc),
-  }));
+  const today = new Date().toISOString().slice(0, 10);
+
+  return docs.map((doc) => {
+    const offer = toOffer(doc);
+    const pkg = offer.packages[0];
+    const validUntil = toDateInputValue(doc.validUntil);
+    return {
+      id: doc.id,
+      status: doc.status,
+      clientName: offer.client.name,
+      logoUrl: offer.client.logo || null,
+      services: offer.services ?? [],
+      price: pkg && typeof doc.price === "number" ? packageTotal(pkg) : null,
+      preparedBy: toPerson(doc.preparedBy),
+      date: toDateInputValue(doc.date),
+      validUntil,
+      expired: (doc.status === "draft" || doc.status === "sent") && validUntil < today,
+    };
+  });
 });

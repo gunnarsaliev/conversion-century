@@ -99,15 +99,26 @@ type ClientQuickViewData = {
 
 type ClientQuickViewProps = {
   client: ClientQuickViewData;
-  trigger: React.ReactElement;
   options?: ClientFormOptions;
+  // Either a trigger element, or `open`/`onOpenChange` to control it.
+  trigger?: React.ReactElement;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
-const ClientQuickView = ({ client, trigger, options }: ClientQuickViewProps) => {
+const ClientQuickView = ({
+  client,
+  options,
+  trigger,
+  open: controlledOpen,
+  onOpenChange,
+}: ClientQuickViewProps) => {
   const t = useTranslations("Clients");
   const locale = useLocale();
   const router = useRouter();
-  const [open, setOpen] = React.useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
+  const open = controlledOpen ?? uncontrolledOpen;
+  const setOpen = onOpenChange ?? setUncontrolledOpen;
   const [isDeleting, setIsDeleting] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
 
@@ -137,7 +148,7 @@ const ClientQuickView = ({ client, trigger, options }: ClientQuickViewProps) => 
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger render={trigger} />
+      {trigger ? <SheetTrigger render={trigger} /> : null}
       <SheetContent
         showCloseButton={false}
         aria-describedby={undefined}

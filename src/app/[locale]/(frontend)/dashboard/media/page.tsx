@@ -1,35 +1,31 @@
+import { Suspense } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
-import { MediaHub } from "@/components/dashboard/media-hub";
-import { MediaHubHeader } from "@/components/dashboard/media-hub-header";
-import { MediaUploadDrawer } from "@/components/dashboard/media-upload-drawer";
-import { getDashboardTranslations } from "@/lib/dashboard-locale";
-import { toMediaHubItem } from "@/lib/media-files";
+import { MediaTable } from "@/components/dashboard/media-table";
+import { toMediaTableItem } from "@/lib/media-files";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
 
-export default async function MediaPage() {
+// A Suspense boundary here rather than a loading.tsx, which would also cover
+// /dashboard/media/logos with the wrong tab selected.
+export default function MediaPage() {
+  return (
+    <Suspense fallback={<MediaTable section="all" items={[]} isLoading />}>
+      <AllMedia />
+    </Suspense>
+  );
+}
+
+async function AllMedia() {
   await requireDashboardUser();
   const payload = await getPayload({ config });
-  const t = await getDashboardTranslations("Media.pages");
   const media = await payload.find({
     collection: "media",
     depth: 0,
-    limit: 500,
+    // All of them: the table searches, filters and counts client-side.
+    pagination: false,
     sort: "-createdAt",
   });
 
-  const items = media.docs.map((doc) => toMediaHubItem(doc));
-
-  return (
-    <>
-      <MediaHubHeader
-        active="all"
-        count={media.totalDocs}
-        description={t("all.description")}
-        actions={<MediaUploadDrawer />}
-      />
-      <MediaHub items={items} emptyMessage={t("all.empty")} />
-    </>
-  );
+  return <MediaTable section="all" items={media.docs.map((doc) => toMediaTableItem(doc))} />;
 }

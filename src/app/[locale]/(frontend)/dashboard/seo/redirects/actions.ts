@@ -5,6 +5,7 @@ import { getPayload, ValidationError } from "payload";
 import config from "@payload-config";
 import { z } from "zod";
 
+import { type BulkResult, type RecordId, runBulk } from "@/lib/bulk";
 import { getDashboardUser } from "@/lib/dashboard-auth";
 import { getDashboardTranslations, type DashboardTranslator } from "@/lib/dashboard-locale";
 import { isAdminOrEditor } from "@/lib/roles";
@@ -37,7 +38,7 @@ export type RedirectInput = z.input<typeof redirectSchema>;
 
 type RedirectResult = { success: true } | { success: false; error: string };
 
-async function authorize(t: DashboardTranslator): Promise<RedirectResult | null> {
+async function authorize(t: DashboardTranslator): Promise<{ success: false; error: string } | null> {
   const user = await getDashboardUser();
   if (!user) return { success: false, error: t("signedOut") };
   if (!isAdminOrEditor(user)) return { success: false, error: t("forbidden") };
@@ -138,4 +139,54 @@ async function deleteRedirect(id: number): Promise<RedirectResult> {
   return done();
 }
 
-export { createRedirect, deleteRedirect, updateRedirect };
+// ---------------------------------------------------------------------------
+// Bulk edit / delete (the redirects table)
+// ---------------------------------------------------------------------------
+
+const idsSchema = z.array(z.coerce.number().int().positive()).min(1);
+
+// Only the fields that were chosen. Paths aren't among them: `from` must be
+// unique.
+const redirectChangesSchema = z
+  .object({
+    status: z.enum(["active", "paused"]),
+    statusCode: z.enum(REDIRECT_STATUS_CODES),
+  })
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0);
+
+async function updateRedirects(ids: RecordId[], changes: Record<string, unknown>): Promise<BulkResult> {
+  const t = await getDashboardTranslations("Seo.redirects.errors");
+  const denied = await authorize(t);
+  if (denied) return denied;
+
+  const parsedIds = idsSchema.safeParse(ids);
+  const parsed = redirectChangesSchema.safeParse(changes);
+  if (!parsedIds.success || !parsed.success) return { success: false, error: t("save") };
+
+  const { status, statusCode } = parsed.data;
+  const data = {
+    ...(status && { enabled: status === "active" }),
+    ...(statusCode && { statusCode }),
+  };
+  const payload = await getPayload({ config });
+  const failedIds = await runBulk(parsedIds.data, (id) => payload.update({ collection: "redirects", id, data, depth: 0 }));
+  done();
+  return { success: true, failedIds };
+}
+
+async function deleteRedirects(ids: RecordId[]): Promise<BulkResult> {
+  const t = await getDashboardTranslations("Seo.redirects.errors");
+  const denied = await authorize(t);
+  if (denied) return denied;
+
+  const parsedIds = idsSchema.safeParse(ids);
+  if (!parsedIds.success) return { success: false, error: t("save") };
+
+  const payload = await getPayload({ config });
+  const failedIds = await runBulk(parsedIds.data, (id) => payload.delete({ collection: "redirects", id, depth: 0 }));
+  done();
+  return { success: true, failedIds };
+}
+
+export { createRedirect, deleteRedirect, deleteRedirects, updateRedirect, updateRedirects };

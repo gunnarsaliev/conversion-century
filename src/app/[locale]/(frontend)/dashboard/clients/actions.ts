@@ -6,11 +6,13 @@ import config from "@payload-config";
 import { z } from "zod";
 
 import type { Client } from "../../../../../../payload-types";
+import { type BulkResult, type RecordId, runBulk } from "@/lib/bulk";
 import { getDashboardUser } from "@/lib/dashboard-auth";
 import { getDashboardTranslations } from "@/lib/dashboard-locale";
 import { clientFormSchema, type ClientFormValues } from "@/lib/client-form-schema";
 import { CLIENT_STATUSES, type ClientStatus } from "@/lib/client-status";
 import { upsertPrimaryContact } from "@/lib/primary-contact";
+import { isAdmin } from "@/lib/roles";
 
 // ---------------------------------------------------------------------------
 // Client create / update (Server Actions, Payload local API)
@@ -141,6 +143,81 @@ async function updateClient(
   }
 }
 
+// ---------------------------------------------------------------------------
+// Bulk edit / delete (the clients, leads and consultations tables)
+// ---------------------------------------------------------------------------
+
+const idsSchema = z.array(z.coerce.number().int().positive()).min(1);
+
+// Only the fields that were chosen; null clears one.
+const clientChangesSchema = z
+  .object({
+    status: z.enum(CLIENT_STATUSES),
+    contractDate: z.iso.date().nullable(),
+    region: z.array(z.string()),
+    services: z.array(z.number()),
+    accountManagers: z.array(z.number()),
+    publishers: z.array(z.number()),
+    copywriters: z.array(z.number()),
+    notes: z.string().trim().nullable(),
+  })
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0);
+
+// Sets `changes` on every client and leaves their other fields alone.
+async function updateClients(ids: RecordId[], changes: Record<string, unknown>): Promise<BulkResult> {
+  const t = await getDashboardTranslations("Clients");
+
+  // Any signed-in team member (proxy.ts only checks that a cookie exists).
+  if (!(await getDashboardUser())) {
+    return { success: false, error: t("errors.signedOut") };
+  }
+  const parsedIds = idsSchema.safeParse(ids);
+  const parsed = clientChangesSchema.safeParse(changes);
+  if (!parsedIds.success || !parsed.success) {
+    return { success: false, error: t("errors.invalid") };
+  }
+
+  const { accountManagers, publishers, copywriters, contractDate, region, ...rest } = parsed.data;
+  const data: Partial<Client> = {
+    ...rest,
+    ...(contractDate !== undefined && {
+      contractDate: contractDate && new Date(`${contractDate}T00:00:00.000Z`).toISOString(),
+    }),
+    ...(region && { region: region as NonNullable<Client["region"]> }),
+    ...(accountManagers && { "Account Manager": accountManagers }),
+    ...(publishers && { Publisher: publishers }),
+    ...(copywriters && { Copywriter: copywriters }),
+  };
+
+  const payload = await getPayload({ config });
+  const failedIds = await runBulk(parsedIds.data, (id) =>
+    payload.update({ collection: "clients", id, data, depth: 0 }),
+  );
+
+  parsedIds.data.forEach((id) => revalidateClientPaths(id));
+  return { success: true, failedIds };
+}
+
+// Admins only, unlike deleteClient: one click can remove many records.
+async function deleteClients(ids: RecordId[]): Promise<BulkResult> {
+  const t = await getDashboardTranslations("Clients");
+
+  if (!isAdmin(await getDashboardUser())) {
+    return { success: false, error: t("errors.adminOnly") };
+  }
+  const parsedIds = idsSchema.safeParse(ids);
+  if (!parsedIds.success) {
+    return { success: false, error: t("errors.invalid") };
+  }
+
+  const payload = await getPayload({ config });
+  const failedIds = await runBulk(parsedIds.data, (id) => payload.delete({ collection: "clients", id, depth: 0 }));
+
+  revalidateClientPaths();
+  return { success: true, failedIds };
+}
+
 type DeleteClientResult =
   | { success: true }
   | { success: false; error: string };
@@ -264,6 +341,8 @@ export {
   createClient,
   updateClient,
   deleteClient,
+  updateClients,
+  deleteClients,
   setClientStatus,
   setChecklistProgressDone,
 };

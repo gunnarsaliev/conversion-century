@@ -3,24 +3,35 @@
 import {
   ArrowRight,
   ExternalLink,
-  MoreHorizontal,
   Pencil,
   Plus,
-  Search,
   Signpost,
   Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useDeferredValue, useId, useMemo, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import {
   createRedirect,
   deleteRedirect,
+  deleteRedirects,
   updateRedirect,
+  updateRedirects,
   type RedirectInput,
 } from "@/app/[locale]/(frontend)/dashboard/seo/redirects/actions";
+import { BulkActions, useRowSelection } from "@/components/dashboard/bulk-actions";
+import {
+  FilterMenu,
+  SortMenu,
+  sortRows,
+  StatusMenu,
+  TableCell,
+  TableRow,
+  TableShell,
+  type TableSort,
+} from "@/components/dashboard/table-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,21 +43,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
+import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
   InputGroup,
@@ -55,15 +52,6 @@ import {
   InputGroupText,
 } from "@/components/ui/input-group";
 import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { isAbsoluteUrl, type RedirectStatusCode } from "@/lib/seo/redirects";
 import { cn } from "@/lib/utils";
 
@@ -71,15 +59,13 @@ import { cn } from "@/lib/utils";
 // Redirect manager (Dashboard → SEO → Redirects)
 // ---------------------------------------------------------------------------
 //
-// Toolbar (search, active/paused filter, "Add redirect"), then the rules as
-// a table: source → destination, type, an on/off switch that applies right
-// away, and a row menu (edit, test, delete). Adding and editing share one
-// dialog; deleting asks in a second dialog. Every change goes through the
-// redirects server actions, then refreshes the server-rendered list.
+// The rules in the dashboard's shared table: source → destination, type and an
+// on/off switch that applies right away. A row click opens the edit dialog,
+// shared with "Add redirect"; deleting one rule asks in a second dialog. Every
+// change goes through the redirects server actions, then refreshes the
+// server-rendered list.
 
 export type RedirectRow = RedirectInput & { id: number };
-
-type Filter = "all" | "active" | "paused";
 
 const emptyRule: RedirectInput = { from: "", to: "", statusCode: "301", enabled: true };
 
@@ -296,112 +282,75 @@ function DeleteDialog({
 
 // ---------------------------------------------------------------------------
 
-function RedirectTableRow({
-  rule,
-  onEdit,
-  onDelete,
-}: {
-  rule: RedirectRow;
-  onEdit: () => void;
-  onDelete: () => void;
-}) {
+function RedirectSwitch({ rule }: { rule: RedirectRow }) {
   const t = useTranslations("Seo.redirects");
   const router = useRouter();
-  const [enabled, setEnabled] = useState(rule.enabled);
-  const [busy, setBusy] = useState(false);
-  const external = isAbsoluteUrl(rule.to);
+  const [isPending, startTransition] = useTransition();
+  const [enabled, setEnabled] = useOptimistic(rule.enabled);
 
-  const toggle = async (next: boolean) => {
-    setEnabled(next);
-    setBusy(true);
-    const result = await updateRedirect(rule.id, { ...rule, enabled: next });
-    setBusy(false);
-    if (!result.success) {
-      setEnabled(!next);
-      toast.error(result.error);
-      return;
-    }
-    router.refresh();
-  };
+  const toggle = (next: boolean) =>
+    startTransition(async () => {
+      setEnabled(next);
+      const result = await updateRedirect(rule.id, {
+        from: rule.from,
+        to: rule.to,
+        statusCode: rule.statusCode,
+        enabled: next,
+      });
+      if (!result.success) toast.error(result.error);
+      router.refresh();
+    });
 
   return (
-    <TableRow className={cn(!enabled && "text-muted-foreground")}>
-      <TableCell className="pl-4">
-        <code className="font-mono text-sm break-all whitespace-normal">{rule.from}</code>
-      </TableCell>
-      <TableCell className="w-0 px-0 text-muted-foreground">
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </TableCell>
-      <TableCell>
-        <div className="flex flex-wrap items-center gap-2">
-          <code className="font-mono text-sm break-all whitespace-normal">{rule.to}</code>
-          {external && (
-            <Badge variant="outline" className="font-normal">
-              <ExternalLink aria-hidden="true" />
-              {t("external")}
-            </Badge>
-          )}
-        </div>
-      </TableCell>
-      <TableCell>
-        <Badge
-          variant="outline"
-          className={cn(
-            "font-mono",
-            rule.statusCode === "301"
-              ? "border-emerald-300 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-400"
-              : "border-amber-300 text-amber-700 dark:border-amber-500/40 dark:text-amber-400",
-          )}
-        >
-          {rule.statusCode}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <label className="inline-flex items-center gap-2">
-          <Switch checked={enabled} disabled={busy} onCheckedChange={toggle} />
-          <span className="text-xs">{enabled ? t("active") : t("paused")}</span>
-        </label>
-      </TableCell>
-      <TableCell className="pr-4 text-right">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<Button variant="ghost" size="icon-sm" aria-label={t("openMenu")} />}
-          >
-            <MoreHorizontal />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-40">
-            <DropdownMenuItem onClick={onEdit}>
-              <Pencil aria-hidden="true" />
-              {t("edit")}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => window.open(rule.from, "_blank", "noopener")}>
-              <ExternalLink aria-hidden="true" />
-              {t("testOld")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={onDelete}>
-              <Trash2 aria-hidden="true" />
-              {t("delete")}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </TableCell>
-    </TableRow>
+    <label className="inline-flex cursor-pointer items-center gap-2">
+      <Switch checked={enabled} disabled={isPending} onCheckedChange={toggle} />
+      <span className="text-[13px]">{enabled ? t("active") : t("paused")}</span>
+    </label>
   );
 }
 
 // ---------------------------------------------------------------------------
 
+const COLUMNS = [
+  { key: "to", width: "min-w-80" },
+  { key: "type", width: "min-w-44" },
+  { key: "status", width: "min-w-36" },
+] as const;
+
+type ColumnKey = (typeof COLUMNS)[number]["key"];
+type Sort = TableSort<ColumnKey | "name">;
+
+// The Sort menu; the column headings offer the rest.
+const SORT_PRESETS: { name: "from" | "to" | "status"; value: Sort }[] = [
+  // The order they're loaded in.
+  { name: "from", value: null },
+  { name: "to", value: { key: "to", direction: "asc" } },
+  { name: "status", value: { key: "status", direction: "asc" } },
+];
+
+const STATUSES = ["active", "paused"] as const;
+const ALL_STATUSES: string[] = [...STATUSES];
+
+const statusOf = (rule: RedirectRow) => (rule.enabled ? "active" : "paused");
+
 export function RedirectManager({
   redirects,
   siteHost,
+  isLoading = false,
 }: {
   redirects: RedirectRow[];
   siteHost: string;
+  isLoading?: boolean;
 }) {
   const t = useTranslations("Seo.redirects");
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  const tSeo = useTranslations("Seo");
+  const locale = useLocale();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState(ALL_STATUSES);
+  const [typeFilter, setTypeFilter] = useState<(string | number)[]>([]);
+  const [sortBy, setSortBy] = useState<Sort>(null);
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   // `null` = closed; `{}` = adding; `{ rule }` = editing. Re-keyed per open
   // so the form starts from the rule each time.
   const [dialog, setDialog] = useState<{ rule?: RedirectRow; key: number } | null>(null);
@@ -409,111 +358,190 @@ export function RedirectManager({
 
   const openDialog = (rule?: RedirectRow) => setDialog({ rule, key: Date.now() });
 
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return redirects.filter((rule) => {
-      if (filter === "active" && !rule.enabled) return false;
-      if (filter === "paused" && rule.enabled) return false;
-      return !needle || rule.from.includes(needle) || rule.to.toLowerCase().includes(needle);
-    });
-  }, [redirects, query, filter]);
+  const types = [
+    { value: "301", label: t("permanent") },
+    { value: "302", label: t("temporary") },
+  ];
 
-  const addButton = (
-    <Button type="button" onClick={() => openDialog()}>
-      <Plus aria-hidden="true" />
-      {t("add")}
-    </Button>
-  );
+  const visibleRedirects = useMemo(() => {
+    const query = deferredSearchQuery.trim().toLowerCase();
+    const filtered = redirects.filter(
+      (rule) =>
+        statusFilter.includes(statusOf(rule)) &&
+        (typeFilter.length === 0 || typeFilter.includes(rule.statusCode)) &&
+        (!query || rule.from.includes(query) || rule.to.toLowerCase().includes(query)),
+    );
+    const sortValue = (rule: RedirectRow, key: ColumnKey | "name") => {
+      switch (key) {
+        case "name":
+          return rule.from;
+        case "to":
+          return rule.to;
+        case "type":
+          return rule.statusCode;
+        case "status":
+          return STATUSES.indexOf(statusOf(rule));
+      }
+    };
+    return sortRows(filtered, sortBy, sortValue, (rule) => rule.from, locale);
+  }, [deferredSearchQuery, locale, redirects, sortBy, statusFilter, typeFilter]);
+
+  const selection = useRowSelection(visibleRedirects);
+
+  const renderCell = (rule: RedirectRow, column: ColumnKey) => {
+    switch (column) {
+      case "to":
+        return (
+          <span className="flex max-w-96 items-center gap-2" title={rule.to}>
+            <ArrowRight className="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate font-mono text-xs">{rule.to}</span>
+            {isAbsoluteUrl(rule.to) ? (
+              <Badge variant="outline" className="shrink-0 font-normal">
+                <ExternalLink aria-hidden="true" />
+                {t("external")}
+              </Badge>
+            ) : null}
+          </span>
+        );
+      case "type":
+        return (
+          <Badge
+            variant="outline"
+            className={
+              rule.statusCode === "301"
+                ? "border-emerald-300 text-emerald-700 dark:border-emerald-500/40 dark:text-emerald-400"
+                : "border-amber-300 text-amber-700 dark:border-amber-500/40 dark:text-amber-400"
+            }
+          >
+            {types.find((type) => type.value === rule.statusCode)?.label}
+          </Badge>
+        );
+      case "status":
+        return <RedirectSwitch rule={rule} />;
+    }
+  };
 
   return (
-    <section className="flex flex-col gap-4">
-      {redirects.length === 0 ? (
-        <Empty className="border bg-white shadow-xs dark:bg-gray-800">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Signpost />
-            </EmptyMedia>
-            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
-            <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>{addButton}</EmptyContent>
-        </Empty>
-      ) : (
-        <>
-          <div className="flex flex-col gap-3 rounded-xl border bg-white p-3 shadow-xs sm:flex-row sm:items-center dark:bg-gray-800">
-            <InputGroup className="sm:max-w-xs">
-              <InputGroupAddon>
-                <Search aria-hidden="true" />
-              </InputGroupAddon>
-              <InputGroupInput
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t("searchPlaceholder")}
-                aria-label={t("searchPlaceholder")}
-              />
-            </InputGroup>
-            <ToggleGroup
-              aria-label={t("filters.label")}
-              variant="outline"
-              size="sm"
-              spacing={0}
-              value={[filter]}
-              onValueChange={(value) => value[0] && setFilter(value[0] as Filter)}
-            >
-              {(["all", "active", "paused"] as const).map((value) => (
-                <ToggleGroupItem key={value} value={value} className="px-3">
-                  {t(`filters.${value}`)}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-            <div className="flex items-center gap-3 sm:ml-auto">
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {t("count", { count: filtered.length })}
-              </span>
-              {addButton}
-            </div>
-          </div>
-
-          <div className="overflow-hidden rounded-xl border bg-white shadow-xs dark:bg-gray-800">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/40 hover:bg-muted/40">
-                  <TableHead className="pl-4">{t("from")}</TableHead>
-                  <TableHead className="w-0 px-0">
-                    <span className="sr-only">→</span>
-                  </TableHead>
-                  <TableHead>{t("to")}</TableHead>
-                  <TableHead className="w-0">{t("type")}</TableHead>
-                  <TableHead className="w-0">{t("status")}</TableHead>
-                  <TableHead className="w-0 pr-4">
-                    <span className="sr-only">{t("actions")}</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="px-4 py-10 text-center text-sm text-muted-foreground">
-                      {t("noResults")}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filtered.map((rule) => (
-                    <RedirectTableRow
-                      // Re-key on saved values so a refresh resets the switch.
-                      key={`${rule.id}-${rule.enabled}-${rule.from}-${rule.to}-${rule.statusCode}`}
-                      rule={rule}
-                      onEdit={() => openDialog(rule)}
-                      onDelete={() => setDeleting(rule)}
-                    />
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </>
-      )}
+    <>
+      <TableShell
+        icon={Signpost}
+        parent={{ label: tSeo("title"), href: "/dashboard/seo" }}
+        title={t("title")}
+        description={t("description")}
+        action={
+          <Button size="sm" className="h-9 rounded-lg px-4" disabled={isLoading} onClick={() => openDialog()}>
+            <Plus className="mr-2 size-3.5" />
+            {t("add")}
+          </Button>
+        }
+        nameLabel={t("from")}
+        columns={COLUMNS.map(({ key, width }) => ({ key, width, label: t(key), sortable: true }))}
+        sort={sortBy}
+        onSortChange={setSortBy}
+        isLoading={isLoading}
+        minWidth="min-w-[960px]"
+        countLabel={t("count", { count: visibleRedirects.length })}
+        visibleCount={visibleRedirects.length}
+        totalCount={redirects.length}
+        searchLabel={t("searchPlaceholder")}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        menus={
+          <>
+            <StatusMenu
+              choices={STATUSES.map((status) => ({ value: status, label: t(status) }))}
+              selected={statusFilter}
+              onChange={setStatusFilter}
+              disabled={isLoading}
+            />
+            <FilterMenu
+              activeCount={typeFilter.length}
+              disabled={isLoading}
+              groups={[{ label: t("type"), choices: types, selected: typeFilter, onChange: setTypeFilter }]}
+            />
+            <SortMenu
+              choices={SORT_PRESETS.map(({ name, value }) => ({ value, label: t(`sort.${name}`) }))}
+              value={sortBy}
+              onChange={setSortBy}
+              disabled={isLoading}
+            />
+          </>
+        }
+        hasControlsApplied={
+          searchQuery.length > 0 ||
+          typeFilter.length > 0 ||
+          sortBy !== null ||
+          statusFilter.length !== ALL_STATUSES.length
+        }
+        onReset={() => {
+          setSearchQuery("");
+          setStatusFilter(ALL_STATUSES);
+          setTypeFilter([]);
+          setSortBy(null);
+        }}
+        selection={{
+          selectedCount: selection.selectedRows.length,
+          allSelected: selection.allSelected,
+          onToggleAll: selection.toggleAll,
+          actions: (
+            <BulkActions
+              rows={selection.selectedRows.map((rule) => ({ id: rule.id, name: rule.from }))}
+              itemsLabel={(count) => t("count", { count })}
+              fields={[
+                {
+                  key: "status",
+                  type: "select",
+                  label: t("status"),
+                  hint: t("activeHint"),
+                  options: STATUSES.map((status) => ({ value: status, label: t(status) })),
+                },
+                { key: "statusCode", type: "select", label: t("type"), options: types },
+              ]}
+              onEdit={updateRedirects}
+              onDelete={deleteRedirects}
+              onSelect={selection.select}
+            />
+          ),
+        }}
+        emptyTitle={t("emptyTitle")}
+        emptyBody={t("emptyDescription")}
+        filteredTitle={t("noResults")}
+      >
+        {visibleRedirects.map((rule) => (
+          <TableRow
+            key={rule.id}
+            name={rule.from}
+            media={null}
+            nameClassName="max-w-56 font-mono text-xs sm:max-w-80"
+            selection={{ selected: selection.isSelected(rule.id), onToggle: () => selection.toggle(rule.id) }}
+            onOpen={() => openDialog(rule)}
+            menuLabel={t("openMenu")}
+            menu={
+              <>
+                <DropdownMenuItem onClick={() => openDialog(rule)}>
+                  <Pencil />
+                  {t("edit")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => window.open(rule.from, "_blank", "noopener")}>
+                  <ExternalLink />
+                  {t("testOld")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem variant="destructive" onClick={() => setDeleting(rule)}>
+                  <Trash2 />
+                  {t("delete")}
+                </DropdownMenuItem>
+              </>
+            }
+          >
+            {COLUMNS.map(({ key }) => (
+              <TableCell key={key} interactive={key === "status"}>
+                {renderCell(rule, key)}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableShell>
 
       {dialog && (
         <RedirectDialog
@@ -525,6 +553,6 @@ export function RedirectManager({
         />
       )}
       <DeleteDialog rule={deleting} onOpenChange={(open) => !open && setDeleting(null)} />
-    </section>
+    </>
   );
 }

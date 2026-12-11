@@ -1,41 +1,39 @@
-import { Plus } from "lucide-react";
+import { Suspense } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
-import { ClientFormDrawer } from "@/components/dashboard/client-form-drawer";
-import { ClientList, type ClientListItem } from "@/components/dashboard/client-list";
-import type { Client, User } from "../../../payload-types";
-import { getDashboardTranslations } from "@/lib/dashboard-locale";
+import { ClientsTable, type ClientsTableItem } from "@/components/dashboard/clients-table";
+import type { User } from "../../../payload-types";
+import { CLIENT_VIEWS, type ClientView } from "@/lib/client-views";
 import { getClientFormOptions } from "@/lib/client-form-options";
+import { toDateInputValue } from "@/lib/client-form-schema";
 import { toClientFormValues } from "@/lib/client-form-values";
 import { primaryContactName } from "@/lib/primary-contact";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
-import { PageHeaderBanner, bannerPrimaryActionClassName } from "@/components/dashboard/page-header-banner";
+import { isAdmin } from "@/lib/roles";
+import { toPerson as toTeamPerson } from "@/lib/task-comments";
 
-type ClientPipelinePageProps = {
-  // Client statuses listed on this page.
-  statuses: Client["status"][];
-  // Dashboard messages namespace with `title`, `description` and `new`.
-  namespace: string;
-  // Status preselected when creating a record from this page.
-  newStatus: Client["status"];
-};
+// The list pages for Clients records: Clients, Leads and Consultations.
+// A Suspense boundary here rather than a loading.tsx per page, which would
+// also show the table skeleton while the [id] detail pages load.
+function ClientsPage({ view }: { view: ClientView }) {
+  return (
+    <Suspense fallback={<ClientsTable view={view} clients={[]} isLoading />}>
+      <Clients view={view} />
+    </Suspense>
+  );
+}
 
-// Shared list page for the not-yet-client sections (Leads, Consultations).
-async function ClientPipelinePage({
-  statuses,
-  namespace,
-  newStatus,
-}: ClientPipelinePageProps) {
-  await requireDashboardUser();
-  const t = await getDashboardTranslations(namespace);
+async function Clients({ view }: { view: ClientView }) {
+  const user = await requireDashboardUser();
   const payload = await getPayload({ config });
   const formOptions = await getClientFormOptions();
   const clients = await payload.find({
     collection: "clients",
-    where: { status: { in: statuses } },
+    where: { status: { in: CLIENT_VIEWS[view].statuses } },
     depth: 2,
-    limit: 100,
+    // All of them: the table searches, filters and counts client-side.
+    pagination: false,
     joins: {
       // High limit so done/total counts are accurate for realistic
       // checklist sizes; the drawer only ever displays the first few
@@ -61,7 +59,7 @@ async function ClientPipelinePage({
     };
   };
 
-  const listItems: ClientListItem[] = clients.docs.map((client) => {
+  const tableItems: ClientsTableItem[] = clients.docs.map((client) => {
     const accountManagers = (client["Account Manager"] ?? [])
       .map(toPerson)
       .filter((person): person is NonNullable<typeof person> => person !== null);
@@ -71,6 +69,15 @@ async function ClientPipelinePage({
     const copywriters = (client["Copywriter"] ?? [])
       .map(toPerson)
       .filter((person): person is NonNullable<typeof person> => person !== null);
+
+    // One entry per person, even with several roles on the client.
+    const team = [
+      ...new Map(
+        [...(client["Account Manager"] ?? []), ...(client.Publisher ?? []), ...(client.Copywriter ?? [])]
+          .flatMap((entry) => toTeamPerson(entry) ?? [])
+          .map((person) => [person.id, person] as const),
+      ).values(),
+    ];
 
     const services = (client.services ?? [])
       .filter(
@@ -101,7 +108,6 @@ async function ClientPipelinePage({
     return {
       id: client.id,
       companyName: client.companyName,
-      description: primaryContactName(client) ?? client.email ?? null,
       logoUrl:
         client.logo && typeof client.logo === "object"
           ? client.logo.url
@@ -121,6 +127,7 @@ async function ClientPipelinePage({
       accountManagers,
       publishers,
       copywriters,
+      team,
       services,
       regions: client.region ?? [],
       websiteLinks: client.websiteLinks ?? [],
@@ -136,33 +143,20 @@ async function ClientPipelinePage({
         (entry) => entry.status === "done",
       ).length,
       checklistTotalCount: client.checklistProgress?.totalDocs ?? 0,
+      addedOn: toDateInputValue(client.createdAt),
       formValues: toClientFormValues(client),
     };
   });
 
   return (
-    <>
-      <PageHeaderBanner
-        title={t("title")}
-        count={clients.totalDocs}
-        description={t("description")}
-        actions={
-          <ClientFormDrawer
-            options={formOptions}
-            defaultStatus={newStatus}
-            trigger={
-              <button type="button" className={bannerPrimaryActionClassName}>
-                <Plus className="size-4" aria-hidden="true" />
-                {t("new")}
-              </button>
-            }
-          />
-        }
-      />
-
-      <ClientList clients={listItems} options={formOptions} />
-    </>
+    <ClientsTable
+      view={view}
+      clients={tableItems}
+      options={formOptions}
+      currentUserId={user.collection === "users" ? user.id : null}
+      canBulkDelete={isAdmin(user)}
+    />
   );
 }
 
-export { ClientPipelinePage };
+export { ClientsPage };

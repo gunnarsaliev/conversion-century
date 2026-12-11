@@ -21,13 +21,14 @@ export type MediaFile = {
   filesize: number | null;
 };
 
-export type MediaHubItem = {
+export type MediaTableItem = {
   id: number;
   title: string;
   alt: string | null;
   mimeType: string | null;
   createdAt: string;
-  previewUrl: string | null;
+  // Small, for the table row.
+  thumbnailUrl: string | null;
   files: MediaFile[];
 };
 
@@ -70,10 +71,10 @@ export const getMediaFiles = (doc: Media): MediaFile[] => {
   return files;
 };
 
-export const toMediaHubItem = (doc: Media, title?: string): MediaHubItem => {
+export const toMediaTableItem = (doc: Media, title?: string): MediaTableItem => {
   const files = getMediaFiles(doc);
-  const preview =
-    files.find((file) => file.size === "card") ??
+  const thumbnail =
+    files.find((file) => file.size === "thumbnail") ??
     files.find((file) => file.size === "original");
 
   return {
@@ -82,7 +83,7 @@ export const toMediaHubItem = (doc: Media, title?: string): MediaHubItem => {
     alt: doc.alt ?? null,
     mimeType: doc.mimeType ?? null,
     createdAt: doc.createdAt,
-    previewUrl: preview?.url ?? null,
+    thumbnailUrl: thumbnail?.url ?? null,
     files,
   };
 };

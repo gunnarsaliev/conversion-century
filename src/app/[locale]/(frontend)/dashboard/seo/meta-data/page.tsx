@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getPayload } from "payload";
@@ -8,7 +9,6 @@ import {
   type MetaEntry,
   type MetaGroup,
 } from "@/components/dashboard/meta-data-editor";
-import { SeoPageHeader } from "@/components/dashboard/seo-page-header";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
 import { getDashboardLocale, getDashboardTranslations } from "@/lib/dashboard-locale";
 import { isAdminOrEditor } from "@/lib/roles";
@@ -40,7 +40,15 @@ const perLocale = (value: unknown, locale: Locale) =>
 const localeHref = (path: string, locale: Locale) =>
   locale === "en" ? path : `/bg${path === "/" ? "" : path}`;
 
-export default async function MetaDataPage() {
+export default function MetaDataPage() {
+  return (
+    <Suspense fallback={<MetaDataEditor groups={[]} siteUrl={SITE_URL} siteName={SITE_NAME} isLoading />}>
+      <MetaData />
+    </Suspense>
+  );
+}
+
+async function MetaData() {
   const user = await requireDashboardUser();
   if (!isAdminOrEditor(user)) notFound();
 
@@ -139,13 +147,10 @@ export default async function MetaDataPage() {
   });
 
   return (
-    <>
-      <SeoPageHeader title={t("title")} description={t("description")} />
-      <MetaDataEditor
-        groups={[{ slug: "pages", label: t("pagesTab"), entries: pages }, ...collections]}
-        siteUrl={SITE_URL}
-        siteName={SITE_NAME}
-      />
-    </>
+    <MetaDataEditor
+      groups={[{ slug: "pages", label: t("pagesTab"), entries: pages }, ...collections]}
+      siteUrl={SITE_URL}
+      siteName={SITE_NAME}
+    />
   );
 }

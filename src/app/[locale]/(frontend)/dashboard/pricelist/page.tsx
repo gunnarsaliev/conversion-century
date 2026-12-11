@@ -1,17 +1,23 @@
+import { Suspense } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
 
 import { PriceList } from "@/components/dashboard/price-list";
 import { requireDashboardUser } from "@/lib/dashboard-auth";
-import { getDashboardTranslations } from "@/lib/dashboard-locale";
 import { isAdmin } from "@/lib/roles";
-import { PageHeaderBanner } from "@/components/dashboard/page-header-banner";
 
 // Every service with its hourly rate (Services.price), the only thing
 // editable here. Offers are priced as hours × these rates.
-export default async function PriceListPage() {
+export default function PriceListPage() {
+  return (
+    <Suspense fallback={<PriceList services={[]} canEdit={false} isLoading />}>
+      <Prices />
+    </Suspense>
+  );
+}
+
+async function Prices() {
   const payload = await getPayload({ config });
-  const t = await getDashboardTranslations("PriceList");
   const user = await requireDashboardUser();
 
   const { docs } = await payload.find({
@@ -33,15 +39,5 @@ export default async function PriceListPage() {
     price: doc.price ?? undefined,
   }));
 
-  return (
-    <>
-      <PageHeaderBanner
-        title={t("title")}
-        count={services.length}
-        description={t("description")}
-      />
-
-      <PriceList services={services} canEdit={isAdmin(user)} />
-    </>
-  );
+  return <PriceList services={services} canEdit={isAdmin(user)} />;
 }
