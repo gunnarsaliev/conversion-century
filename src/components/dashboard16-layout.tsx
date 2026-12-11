@@ -91,24 +91,22 @@ const sidebarData: SidebarData = {
       key: "frontOffice",
       items: [
         { key: "dashboard", icon: sidebarIcons.dashboard, href: "/dashboard" },
-        { key: "admin", icon: sidebarIcons.admin, href: "/admin", adminOnly: true, external: true },
-        { key: "media", icon: sidebarIcons.media, href: "/dashboard/media" },
-      ],
-    },
-    {
-      key: "salesFunnel",
-      items: [
-        { key: "consultations", icon: sidebarIcons.consultations, href: "/dashboard/consultations" },
-        { key: "leads", icon: sidebarIcons.leads, href: "/dashboard/leads" },
-        { key: "clients", icon: sidebarIcons.clients, href: "/dashboard/clients" },
         { key: "tasks", icon: sidebarIcons.tasks, href: "/dashboard/tasks" },
         { key: "myTasks", icon: sidebarIcons.myTasks, href: "/dashboard/my-tasks" },
       ],
     },
     {
+      key: "salesFunnel",
+      items: [
+        { key: "leads", icon: sidebarIcons.leads, href: "/dashboard/leads" },
+        { key: "offers", icon: sidebarIcons.offers, href: "/dashboard/offers" },
+        { key: "consultations", icon: sidebarIcons.consultations, href: "/dashboard/consultations" },
+        { key: "clients", icon: sidebarIcons.clients, href: "/dashboard/clients" },
+      ],
+    },
+    {
       key: "marketing",
       items: [
-        { key: "offers", icon: sidebarIcons.offers, href: "/dashboard/offers" },
         { key: "seo", icon: sidebarIcons.seo, href: "/dashboard/seo", adminOnly: true },
         { key: "pricelist", icon: sidebarIcons.pricelist, href: "/dashboard/pricelist" },
       ],
@@ -117,6 +115,8 @@ const sidebarData: SidebarData = {
       key: "administration",
       items: [
         { key: "team", icon: sidebarIcons.team, href: "/dashboard/team" },
+        { key: "media", icon: sidebarIcons.media, href: "/dashboard/media" },
+        { key: "admin", icon: sidebarIcons.admin, href: "/admin", adminOnly: true, external: true },
       ],
     },
   ],
